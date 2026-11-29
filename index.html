@@ -47,12 +47,15 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body {
   background: var(--bg); color: var(--ink); font: 15px/1.45 var(--body);
-  padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 48px) max(16px, env(safe-area-inset-left, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
 }
 .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-header { padding-top: calc(env(safe-area-inset-top, 0px) + 20px); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+header { padding-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 h1 { font: 400 30px/1 var(--serif); margin: 0; letter-spacing: .005em; }
 h2 { font: 600 13px/1.2 var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; }
 .meta { color: var(--muted); font-size: 13px; }
@@ -137,6 +140,11 @@ nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: 
 .card .actions { display: flex; gap: 8px; margin-top: auto; }
 .card .actions button { flex: 1; }
 .card.inactive { opacity: .6; }
+.sync { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.sync::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.sync[data-state="cloud"]::before { background: var(--good); }
+.sync[data-state="connecting"]::before { background: var(--accent); }
+.sync[data-state="warn"]::before { background: var(--warn); }
 
 /* Activity */
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 14px; }
@@ -186,6 +194,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     <div>
       <h1>Sapphire Reserve</h1>
       <div class="meta" id="cmRange"></div>
+      <div class="sync" id="syncNote" data-state="local"></div>
     </div>
     <button id="logBtn">+ Log a credit</button>
   </header>
@@ -289,7 +298,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     </div>
     <div class="panel">
       <h2>Your data</h2>
-      <div class="meta">Everything is saved in this browser only. Export a backup to move it to another device.</div>
+      <div class="meta" id="dataNote"></div>
       <div class="row">
         <button class="ghost" id="exportBtn">Export JSON</button>
         <button class="ghost" id="importBtn">Import JSON</button>
@@ -315,6 +324,17 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     <div class="row end">
       <button type="button" class="ghost" value="cancel" id="dlgCancel">Cancel</button>
       <button type="submit" value="ok">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDlg">
+  <form method="dialog" id="confirmForm">
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <div class="meta" id="confirmMsg"></div>
+    <div class="row end">
+      <button type="button" class="ghost" id="confirmNo">Cancel</button>
+      <button type="submit" id="confirmYes" style="background:var(--danger);color:#fff">Delete</button>
     </div>
   </form>
 </dialog>
@@ -369,12 +389,108 @@ const KEY = 'csr-benefits-v1';
 
 /* ---------- State ---------- */
 const blank = () => ({ settings: { fee: 795, annMonth: 1, annDay: 1, spend: 0, theme: '' }, overrides: {}, custom: [], logs: [] });
+// Accepts saved data from any source (browser, account, backup file) and keeps only well-formed parts.
+function normalize(s) {
+  s = s && typeof s === 'object' ? s : {};
+  const b = blank();
+  const logs = (Array.isArray(s.logs) ? s.logs : [])
+    .filter(l => l && typeof l.bid === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(l.date) && +l.amt > 0)
+    .map(l => ({ id: String(l.id || Math.random().toString(36).slice(2)), bid: l.bid, amt: +l.amt, date: l.date, note: String(l.note || '').slice(0, 120), ts: +l.ts || 0 }));
+  const custom = (Array.isArray(s.custom) ? s.custom : [])
+    .filter(c => c && typeof c.id === 'string' && typeof c.name === 'string' && +c.amount > 0 && ['monthly', 'semiannual', 'calendar', 'cardmember'].includes(c.period))
+    .map(c => ({ id: c.id, name: c.name.slice(0, 80), amount: +c.amount, period: c.period, note: '' }));
+  const overrides = s.overrides && typeof s.overrides === 'object' && !Array.isArray(s.overrides) ? s.overrides : {};
+  return { settings: { ...b.settings, ...(s.settings && typeof s.settings === 'object' ? s.settings : {}) }, overrides, custom, logs };
+}
 let state = blank();
-try {
-  const raw = localStorage.getItem(KEY);
-  if (raw) { const s = JSON.parse(raw); state = { ...blank(), ...s, settings: { ...blank().settings, ...(s.settings || {}) } }; }
-} catch (e) { /* storage unavailable: run in-memory */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+try { const raw = localStorage.getItem(KEY); if (raw) state = normalize(JSON.parse(raw)); } catch (e) { /* storage unavailable: run in-memory */ }
+
+/* Where data lives. On claude.ai, signed in: a private document in the viewer's own account
+   (data/users/<id>/tracker), synced across devices and unreadable by anyone else.
+   Everywhere else (GitHub Pages, signed-out or outside viewers): this browser's localStorage. */
+let mode = 'local';
+let cloudRef = null, writing = false, again = false, writeTimer = 0, lastRev = '';
+const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const save = () => {
+  if (mode !== 'cloud') { saveLocal(); return; }
+  clearTimeout(writeTimer);
+  writeTimer = setTimeout(flushCloud, 500);
+};
+async function flushCloud(retried) {
+  writeTimer = 0;
+  if (writing) { again = true; return; }
+  writing = true;
+  lastRev = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const body = { ...JSON.parse(JSON.stringify(state)), rev: lastRev, savedAt: new Date().toISOString() };
+  try {
+    await cloudRef.set(body);
+    setSync('cloud');
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'unavailable' && !retried) {
+      writing = false;
+      setTimeout(() => flushCloud(true), 1000 + Math.random() * 1500);
+      return;
+    }
+    if (code === 'quota_exceeded') toast('Your account storage for this tracker is full. Export a backup and delete old entries.');
+    else if (code === 'invalid_argument' || code === 'revoked' || code === 'not_granted') { goLocal('This link can\u2019t save to your account, so entries are kept in this browser.'); }
+    else setSync('warn', 'Couldn\u2019t sync the last change. It will retry with your next edit.');
+  }
+  writing = false;
+  if (again) { again = false; flushCloud(); }
+}
+function goLocal(msg) {
+  mode = 'local'; cloudRef = null; saveLocal();
+  setSync('warn', msg);
+}
+
+const SYNC_TEXT = {
+  local: 'Saved in this browser only',
+  connecting: 'Connecting to your Claude account\u2026',
+  cloud: 'Synced to your Claude account',
+};
+function setSync(st, text) {
+  const el = document.getElementById('syncNote');
+  el.dataset.state = st;
+  el.textContent = text || SYNC_TEXT[st] || '';
+  const note = document.getElementById('dataNote');
+  if (note) note.textContent = mode === 'cloud'
+    ? 'Your entries are saved privately in your Claude account and sync to every device where you open this page signed in. Nobody else who opens this page can see them. Export a backup any time.'
+    : 'Your entries are saved in this browser only. Export a backup to keep a copy or move it to another device.';
+}
+
+async function initCloud() {
+  if (!(window.claude && typeof window.claude.use === 'function')) { setSync('local'); return; }
+  setSync('connecting');
+  let db = null, user = null, uid = null;
+  try { [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); uid = user ? await user.id() : null; } catch (e) {}
+  if (!db || !uid) { setSync('local'); return; }
+  if ((await user.can('data.write')) === false) { setSync('local'); return; }
+  try { cloudRef = db.doc('data/users/' + uid + '/tracker'); } catch (e) { setSync('local'); return; }
+  let first = true;
+  const slow = setTimeout(() => { if (first) setSync('warn', 'Can\u2019t reach your Claude account yet. Showing this browser\u2019s copy.'); }, 10000);
+  cloudRef.onSnapshot(snap => {
+    if (snap.metadata.fromCache && first && !snap.exists) return; // wait for the store's real answer
+    const wasFirst = first;
+    if (!snap.metadata.fromCache) { first = false; clearTimeout(slow); }
+    if (wasFirst) mode = 'cloud';
+    if (!snap.exists) {
+      // New account copy: carry over anything already logged in this browser.
+      if (wasFirst && (state.logs.length || state.custom.length)) { save(); toast('Moved this browser\u2019s entries into your Claude account'); }
+      setSync('cloud');
+      return;
+    }
+    const data = snap.data();
+    setSync('cloud');
+    if (snap.metadata.hasPendingWrites || writing || writeTimer || data.rev === lastRev) return; // our own echo or newer local edit
+    state = normalize(data);
+    applyTheme(); render();
+  }, err => {
+    clearTimeout(slow);
+    if (mode === 'cloud') goLocal('Lost the connection to your Claude account. New entries are kept in this browser until you reload.');
+    else setSync('local');
+  });
+}
 
 /* ---------- Date helpers (local dates as YYYY-MM-DD) ---------- */
 const pad = n => String(n).padStart(2, '0');
@@ -616,6 +732,17 @@ function toast(msg, undo) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
 }
+function askConfirm(title, msg, yes) {
+  return new Promise(resolve => {
+    const d = $('confirmDlg');
+    $('confirmTitle').textContent = title; $('confirmMsg').textContent = msg; $('confirmYes').textContent = yes;
+    const done = v => { d.close(); resolve(v); };
+    $('confirmNo').onclick = () => done(false);
+    $('confirmForm').onsubmit = e => { e.preventDefault(); done(true); };
+    d.oncancel = () => resolve(false);
+    d.showModal();
+  });
+}
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
 function addLog(bid, amt, date, note) {
@@ -658,8 +785,11 @@ document.addEventListener('click', e => {
   }
   else if (t.dataset.act === 'rmben') {
     const b = state.custom.find(c => c.id === id);
-    if (!b || !confirm(`Remove "${b.name}"? Its logged entries stay in your history.`)) return;
-    state.custom = state.custom.filter(c => c.id !== id); save(); render();
+    if (!b) return;
+    askConfirm('Remove this credit?', `"${b.name}" will be removed. Entries you logged for it stay in your history.`, 'Remove').then(ok => {
+      if (!ok) return;
+      state.custom = state.custom.filter(c => c.id !== id); save(); render();
+    });
   }
 });
 
@@ -707,8 +837,16 @@ $('addForm').addEventListener('submit', e => {
   f.reset(); save(); render(); toast('Custom credit added');
 });
 
-$('exportBtn').onclick = () => {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+$('exportBtn').onclick = async () => {
+  const json = JSON.stringify(state, null, 2), filename = `sapphire-benefits-${todayS}.json`;
+  if (window.claude && typeof window.claude.use === 'function') {
+    const dl = await window.claude.use('downloads');
+    if (dl) {
+      try { await dl.save({ filename, data: json }); } catch (e) { if (e && e.code !== 'declined') toast('Couldn\u2019t save the backup file here. Try opening the page in a browser.'); }
+      return;
+    }
+  }
+  const blob = new Blob([json], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `sapphire-benefits-${todayS}.json`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -719,19 +857,21 @@ $('importFile').onchange = async e => {
   try {
     const s = JSON.parse(await file.text());
     if (!s || !Array.isArray(s.logs)) throw new Error('bad');
-    s.logs = s.logs.filter(l => l && typeof l.bid === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(l.date) && +l.amt > 0).map(l => ({ ...l, amt: +l.amt, id: String(l.id || uid()) }));
-    state = { ...blank(), ...s, settings: { ...blank().settings, ...(s.settings || {}) }, custom: Array.isArray(s.custom) ? s.custom : [], overrides: s.overrides || {} };
+    state = normalize(s);
     save(); applyTheme(); render(); toast(`Imported ${state.logs.length} entries`);
   } catch (err) { toast('That file is not a valid backup'); }
   e.target.value = '';
 };
-$('resetBtn').onclick = () => {
-  if (!confirm('Delete all logged credits and settings? Export a backup first if you might want them.')) return;
+$('resetBtn').onclick = async () => {
+  const ok = await askConfirm('Reset everything?', 'This deletes every logged credit and setting' + (mode === 'cloud' ? ' from your Claude account on all your devices' : ' in this browser') + '. Export a backup first if you might want them.', 'Delete everything');
+  if (!ok) return;
   state = blank(); save(); applyTheme(); render(); toast('Reset complete');
 };
 
 applyTheme();
 render();
+setSync('local');
+initCloud();
 try { const t = sessionStorage.getItem('csr-tab'); if (t) document.querySelector(`nav.tabs [data-tab="${t}"]`)?.click(); } catch (e) {}
 })();
 </script>
