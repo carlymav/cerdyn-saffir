@@ -140,6 +140,30 @@ nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: 
 .card .actions { display: flex; gap: 8px; margin-top: auto; }
 .card .actions button { flex: 1; }
 .card.inactive { opacity: .6; }
+.stack { display: grid; gap: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--bg); }
+.tile strong { display: block; font: 400 30px/1.1 var(--serif); }
+.tile span { font-size: 12px; color: var(--muted); }
+.tile.hl { border-color: var(--accent); background: var(--accent-soft); }
+.pace { margin: 0; max-width: 68ch; }
+.perks li.earn { grid-template-columns: 52px 1fr; gap: 12px; align-items: start; }
+.perks li.earn > div { display: grid; gap: 2px; min-width: 0; }
+.rate { font: 400 24px/1 var(--serif); color: var(--accent); }
+.perks .g { color: var(--ink); font-size: 14px; }
+.timeline, .checks { list-style: none; margin: 0; padding: 0; }
+.timeline li { display: grid; grid-template-columns: 92px 1fr auto; gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.timeline li:first-child { border-top: 0; }
+.timeline .when { font-size: 13px; color: var(--muted); padding-top: 1px; }
+.timeline li > div, .checks label > div { display: grid; gap: 2px; min-width: 0; }
+.timeline span:not(.pill), .checks span { color: var(--muted); font-size: 13px; }
+.checks li { border-top: 1px solid var(--line); }
+.checks li:first-child { border-top: 0; }
+.checks label { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 10px 0; cursor: pointer; align-items: start; }
+.checks input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
+.checks input:checked + div strong { text-decoration: line-through; color: var(--muted); }
+.band .tip { font-size: 13px; margin-top: 2px; }
+@media (max-width: 520px) { .timeline li { grid-template-columns: 1fr auto; } .timeline .when { grid-column: 1 / -1; } }
 .sync { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 4px; }
 .sync::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .sync[data-state="cloud"]::before { background: var(--good); }
@@ -225,6 +249,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="credits" aria-selected="true">Credits</button>
+    <button role="tab" data-tab="points" aria-selected="false">Points</button>
+    <button role="tab" data-tab="plan" aria-selected="false">Plan</button>
     <button role="tab" data-tab="activity" aria-selected="false">Activity</button>
     <button role="tab" data-tab="perks" aria-selected="false">Perks &amp; spend</button>
     <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
@@ -239,6 +265,49 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       <button data-f="yearly" aria-pressed="false">Yearly</button>
     </div>
     <div class="grid" id="cards"></div>
+  </section>
+
+  <section data-panel="points" hidden>
+    <div class="stack">
+      <div class="panel">
+        <h2>Your Ultimate Rewards points</h2>
+        <div class="form-grid">
+          <label class="f">Total points<input type="number" id="ptTotal" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+          <label class="f">Points eligible for 1.5x<input type="number" id="ptBoost" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+          <label class="f">1.5x good through<input type="date" id="ptUntil"></label>
+        </div>
+        <div class="tiles" id="ptTiles"></div>
+        <p class="pace" id="ptPace"></p>
+      </div>
+      <div class="panel">
+        <h2>Ways to use points</h2>
+        <div style="overflow-x:auto"><table id="redeemTable"></table></div>
+        <h2>Transfer partners</h2>
+        <ul class="perks" id="partnerList"></ul>
+        <div class="meta">Transfers are 1:1. Partners change, so check the current list in Ultimate Rewards before you move points.</div>
+      </div>
+      <div class="panel">
+        <h2>Ways to earn more</h2>
+        <ul class="perks" id="earnList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="plan" hidden>
+    <div class="stack">
+      <div class="panel">
+        <h2>Coming up</h2>
+        <ul class="timeline" id="deadlines"></ul>
+      </div>
+      <div class="panel">
+        <div class="row" style="justify-content:space-between"><h2>Set-up checklist</h2><span class="meta" id="checkCount"></span></div>
+        <ul class="checks" id="checks"></ul>
+      </div>
+      <div class="panel">
+        <h2>Fine print that costs money</h2>
+        <ul class="perks" id="gotchas"></ul>
+      </div>
+    </div>
   </section>
 
   <section data-panel="activity" hidden>
@@ -261,7 +330,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       </div>
       <div class="meter" id="spendMeter"><i></i></div>
       <div class="amounts"><span id="spendTxt"></span><span>$75,000</span></div>
-      <div class="note meta">Unlocks: $500 Southwest Airlines Chase Travel credit, Southwest A-List status, IHG One Rewards Diamond Elite, and a $250 Shops at Chase credit.</div>
+      <div class="note meta">Unlocks, for the rest of that year and all of the next: a $500 Southwest Airlines credit on Chase Travel, Southwest A-List, IHG One Rewards Diamond Elite, World of Hyatt Explorist, and a $250 credit at The Shops at Chase. Status perks must be linked in the Chase app. Only the primary cardholder gets them.</div>
     </div>
     <div class="panel">
       <h2>Non-credit perks</h2>
@@ -308,7 +377,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     </div>
   </section>
 
-  <footer>Benefit amounts reflect the 2025 Sapphire Reserve refresh. Check the Chase app for current terms, enrollment, and end dates.</footer>
+  <footer>Benefit details reflect Chase's published terms as of late 2026. Check the Chase app for current terms, enrollment and end dates.</footer>
 </div>
 
 <dialog id="logDlg">
@@ -349,46 +418,114 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 // period: monthly | semiannual | calendar | cardmember | quadrennial
 const DEFAULTS = [
   { id: 'travel',   name: 'Annual travel credit', amount: 300, period: 'cardmember',
-    note: 'Applies automatically to travel purchases: airfare, hotels, rideshare, transit, parking, tolls.' },
+    note: 'Applies automatically to purchases in the travel category: airfare, hotels, rideshare, transit, parking, tolls. The credited portion earns no points. A charge counts in the year it posts, not the day you buy.',
+    tip: 'Any travel charge works: a train ticket, parking, a flight or a hotel deposit.' },
   { id: 'edit',     name: 'The Edit hotel credit', amount: 250, period: 'semiannual',
-    note: 'Prepaid stays of 2+ nights at The Edit by Chase Travel properties.' },
+    note: 'Prepaid "Pay Now" stays of 2+ nights at The Edit properties booked through Chase Travel. Each stay also includes daily breakfast for 2, a $100 property credit and an upgrade when available. The credited portion earns no points.',
+    tip: 'Book a prepaid 2-night stay on Chase Travel under The Edit and pay with the card, not points.' },
   { id: 'hotel26',  name: 'Chase Travel select-hotel credit', amount: 250, period: 'calendar', until: '2026-12-31',
-    note: '2026 only. Prepaid 2+ night stays via Chase Travel at select brands (IHG, Montage, Pendry, Omni, Virgin, Minor, Pan Pacific). Can be stacked with The Edit credit.' },
+    note: '2026 only. Prepaid "Pay Now" stays of 2+ nights through Chase Travel at IHG, Montage, Pendry, Omni, Virgin, Minor or Pan Pacific hotels. The credited portion earns no points.',
+    tip: 'Gone after Dec 31. Book a prepaid 2-night stay at an IHG, Omni, Virgin or other listed brand on Chase Travel.' },
   { id: 'dining',   name: 'Exclusive Tables dining credit', amount: 150, period: 'semiannual',
-    note: 'Sapphire Reserve Exclusive Tables restaurants booked on OpenTable.' },
+    note: 'Pay with the card at a Sapphire Reserve Exclusive Tables restaurant (find them on OpenTable after verifying your card there). Delivery apps, gift cards and third-party payment services don\'t count.',
+    tip: 'Find an Exclusive Tables restaurant on OpenTable and pay the bill in person with the card.' },
   { id: 'stubhub',  name: 'StubHub / viagogo credit', amount: 150, period: 'semiannual', until: '2027-12-31', activation: true,
-    note: 'Requires activation. Event tickets on StubHub or viagogo.' },
-  { id: 'ddrest',   name: 'DoorDash restaurant promo', amount: 5, period: 'monthly', until: '2027-12-31', activation: true,
-    note: '$5 off one restaurant order per month. Requires DashPass (complimentary, activate first).' },
-  { id: 'ddother',  name: 'DoorDash grocery & retail promos', amount: 20, period: 'monthly', until: '2027-12-31', activation: true,
-    note: 'Two $10 promos per month for non-restaurant orders (grocery, convenience, retail).' },
+    note: 'Activate once in the Chase app. Tickets bought on stubhub.com, viagogo.com or their apps. Gift cards and UK events (redirected to stubhub.co.uk) don\'t count. No minimum.',
+    tip: 'Buy any event tickets on stubhub.com or the StubHub app. Gift cards don\'t count.' },
+  { id: 'ddrest',   name: 'DoorDash restaurant promo', amount: 15, period: 'monthly', until: '2029-12-31', activation: true,
+    note: '$15 off one qualifying order each month while in the DashPass membership you activated with this card. Applies to the subtotal only. Unused value is lost, and it can\'t be combined across orders.',
+    tip: 'Order something of $15 or more on DoorDash and pick the promo at checkout.' },
+  { id: 'ddother',  name: 'DoorDash grocery & retail promos', amount: 20, period: 'monthly', until: '2029-12-31', activation: true,
+    note: 'Two $10-off promos each month, each on a separate non-restaurant order (grocery, convenience, retail). Subtotal only.',
+    tip: 'Two separate non-restaurant orders of $10 or more: groceries, pharmacy, convenience store.' },
   { id: 'lyft',     name: 'Lyft credit', amount: 10, period: 'monthly', until: '2027-09-30',
-    note: '$10 in-app Lyft credit each month. Rides also earn 5x points.' },
+    note: '$10 off the ride subtotal each month (Standard, Extra Comfort, XL, Black or Black SUV). The card must be the payment method in the Lyft app: Apple Pay and PayPal don\'t count. Lyft rides also earn 5x points through Mar 31, 2027.',
+    tip: 'Take one Lyft ride, paid with the card itself (not Apple Pay).' },
   { id: 'peloton',  name: 'Peloton membership credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true,
-    note: 'Up to $10/month in statement credits on Peloton memberships.' },
-  { id: 'apple',    name: 'Apple TV+ & Apple Music', amount: 250, period: 'calendar', until: '2027-06-22', activation: true,
-    note: 'Complimentary subscriptions (about $250/yr in value). Log it once you have activated them.' },
+    note: 'Activate in the Chase app, then sign in at onepeloton.com/digital/promotions/chase with this card on file. Memberships bought through the Apple or Google app stores don\'t count.',
+    tip: 'Keep a Peloton membership billed to the card (not through an app store).' },
+  { id: 'appletv',  name: 'Apple TV subscription', amount: 156, period: 'once', until: '2027-06-22', activation: true,
+    note: 'Activate in the Chase app by Jun 22, 2027 for at least 12 months free (a $156 value). An existing Apple TV subscription pauses while it runs. Apple One subscribers get $8/month off instead.',
+    tip: 'Activate it in the Chase app. It runs 12 months from the day you activate.' },
+  { id: 'applemusic', name: 'Apple Music subscription', amount: 144, period: 'once', until: '2027-06-22', activation: true,
+    note: 'Activate in the Chase app by Jun 22, 2027 for at least 12 months free (a $144 value). An existing Apple Music subscription pauses while it runs. Apple One subscribers get $8/month off instead.',
+    tip: 'Activate it in the Chase app. It runs 12 months from the day you activate.' },
   { id: 'ge',       name: 'Global Entry / TSA PreCheck / NEXUS', amount: 120, period: 'quadrennial',
-    note: 'Application fee credit once every 4 years.' },
+    note: 'One application fee credit every 4 years. Pay the government site or an authorized TSA enrollment provider directly: application-help services don\'t qualify.' },
 ];
 
+// [title, detail] for perks that aren't statement credits.
 const PERKS = [
-  ['Priority Pass Select + Chase Sapphire Lounges', 'Unlimited visits for you, plus 2 guests per visit. Activate Priority Pass in the Chase app.'],
-  ['Points earning', '8x on Chase Travel, 4x on flights and hotels booked direct, 3x dining, 1x everything else.'],
-  ['Points Boost', 'Up to 2x value redeeming points on select flights and hotels through Chase Travel.'],
-  ['IHG One Rewards Platinum Elite', 'Complimentary status (through 2027). Enroll in the Chase app.'],
-  ['DashPass', 'Complimentary DoorDash DashPass membership. Activate before using the monthly promos.'],
-  ['Primary rental car coverage', 'Auto Rental Collision Damage Waiver, primary, up to $75,000. Decline the rental company\'s CDW.'],
-  ['Trip protections', 'Trip delay (6+ hrs), trip cancellation/interruption, lost luggage, baggage delay, and emergency evacuation coverage.'],
-  ['Purchase & return protection', 'Purchase protection, return protection, and extended warranty.'],
+  ['Airport lounges', 'Priority Pass Select (1,300+ lounges, auto-enrolled) plus Chase Sapphire Lounges by The Club in Boston (B40), Dallas DFW (D25), JFK (T4), LaGuardia (Terminal B), Las Vegas (C23), Philadelphia (D/E), Phoenix (D11) and San Diego (T2), with LAX coming soon. Also The Etihad Lounge at Dulles (A14) and Air Canada Maple Leaf Lounges when flying Star Alliance.'],
+  ['Lounge guest rules', 'Bring your physical card or the Priority Pass digital card: a card in Apple or Google Wallet is refused. Two guests free per cardholder; more cost $27 each. Maple Leaf Lounges allow one free guest ($59 for more). Full lounges can turn you away.'],
+  ['IHG One Rewards Platinum Elite', 'Free through Dec 31, 2027. Link your IHG account in the Chase app (takes up to 3 weeks), and give your IHG number when you book or check in.'],
+  ['Complimentary DashPass', '$0 delivery fees on eligible DoorDash and Caviar orders. Activate by Dec 31, 2029 with the card as your payment method; it\'s required for the monthly DoorDash promos.'],
+  ['Reserve Travel Designers', 'Free trip-planning service for the primary cardholder, with no agency fees. Bookings earn 8x only when booked through Chase Travel.'],
+  ['Rental cars', 'Primary collision coverage when you decline the rental company\'s waiver. Visa Infinite rates: discounts at Avis and Hertz, up to 15% off at SIXT, and a free upgrade to National Emerald Club Executive (enroll at nationalcar.com/offer/infinite).'],
+  ['Trip & purchase protections', 'Trip delay, cancellation and interruption, lost and delayed bags, emergency evacuation, purchase and return protection, and extended warranty. Pay with the card to be covered.'],
+  ['Visa Infinite Concierge', 'Free help with reservations, tickets and errands. You pay for anything they buy for you.'],
   ['No foreign transaction fees', 'Use it abroad with no extra fee.'],
+];
+
+// Ways to earn: [rate, where, detail]
+const EARN = [
+  ['8x', 'Chase Travel', 'Flights, hotels, cars and activities booked at Chase Travel. Bookings made through FROSCH don\'t qualify.'],
+  ['4x', 'Flights and hotels booked direct', 'Booked directly with the airline or hotel.'],
+  ['3x', 'Dining', 'Restaurants, takeout and eligible delivery.'],
+  ['5x', 'Lyft (through Mar 31, 2027)', 'Rides, bikes, scooters and Lyft memberships in the app.'],
+  ['10x', 'Peloton equipment (through Dec 31, 2027)', 'Equipment and accessories over $150 bought directly from Peloton, on up to $5,000. Apparel, gift cards and HSA/FSA checkout don\'t count.'],
+  ['+10x', 'Paze checkout (through Dec 31, 2026)', 'Only if Chase sent you this offer: 10 extra points per $1 on up to $1,500 a month at participating online stores.'],
+  ['1x', 'Everything else', 'Purchases covered by the travel, Edit or select-hotel credits earn nothing.'],
+];
+
+// Ways to use points: [option, cents per point (number, or null when it varies), label, detail]
+const REDEEM = [
+  ['Chase Travel with 1.5x points', 1.5, '1.5¢', 'Your pre-Oct 2025 points, until the date on this page. Flights, hotels, cars and activities at Chase Travel.'],
+  ['Chase Travel with Points Boost', 2, 'up to 2¢', 'Select flights and hotels show a boosted rate on Chase Travel. Only certain bookings qualify.'],
+  ['Transfer to airline and hotel partners', null, 'varies', 'Moves points 1:1 into a partner program. Can beat 1.5¢ on premium-cabin flights or World of Hyatt stays. Transfers can\'t be undone, so confirm the award is available first.'],
+  ['Chase Travel, standard rate', 1, '1¢', 'Points earned after Oct 26, 2025 on bookings without a boost.'],
+  ['Cash back or statement credit', 1, '1¢', 'Simple, but it uses up 1.5x points first.'],
+  ['Gift cards', 1, 'about 1¢', 'Occasionally discounted.'],
+  ['Shopping with points (Amazon, Apple)', 0.8, 'under 1¢', 'Usually the worst value.'],
+];
+const PARTNERS = {
+  Airlines: 'Aer Lingus, Air Canada Aeroplan, Air France-KLM Flying Blue, British Airways, Emirates, Iberia, JetBlue, Singapore KrisFlyer, Southwest, United, Virgin Atlantic',
+  Hotels: 'IHG One Rewards, Marriott Bonvoy, World of Hyatt',
+};
+
+// One-time set-up steps: [key, title, detail]
+const CHECKS = [
+  ['lyft', 'Add the card to the Lyft app', 'Whoever on the account adds a card first gets the monthly credit. Don\'t pay through Apple Pay or PayPal.'],
+  ['dashpass', 'Activate DashPass in the DoorDash app', 'Set the card as your default payment method; the app then offers the free membership. Needed for the monthly promos.'],
+  ['stubhub', 'Activate the StubHub credit', 'One tap in the Chase app.'],
+  ['peloton', 'Activate the Peloton credit', 'Activate in the Chase app, then sign in at onepeloton.com/digital/promotions/chase.'],
+  ['opentable', 'Verify the card on OpenTable', 'Unlocks Exclusive Tables reservations, the restaurants that qualify for the dining credit.'],
+  ['appletv', 'Activate Apple TV (by Jun 22, 2027)', 'In the Chase app. Starts a 12-month free subscription.'],
+  ['applemusic', 'Activate Apple Music (by Jun 22, 2027)', 'In the Chase app. Starts a 12-month free subscription.'],
+  ['ihg', 'Link IHG One Rewards for Platinum Elite', 'In the Chase app. Takes up to 3 weeks to appear.'],
+  ['national', 'Enroll in National Emerald Club Executive', 'Free with Visa Infinite at nationalcar.com/offer/infinite.'],
+  ['pp', 'Add the Priority Pass digital card', 'You\'re auto-enrolled; get the digital card from the Chase app (More, then Explore Lounges).'],
+  ['ttp', 'Apply for Global Entry or TSA PreCheck', 'Charge the fee to the card for a credit of up to $120.'],
+];
+
+// Rules from the terms that commonly cost cardholders money.
+const GOTCHAS = [
+  'Credits count by the date a charge posts. A purchase in the last few days of a period can land in the next one and miss the credit, so use them a week or more early.',
+  'Purchases covered by the travel, Edit or select-hotel credits earn no points.',
+  'Both hotel credits need a prepaid "Pay Now" booking of at least 2 nights through Chase Travel, paid with the card. Paying with points doesn\'t trigger them.',
+  'Returning, canceling or changing a credited purchase, or closing the account within 90 days, can reverse the credit.',
+  'Lyft, DashPass and the DoorDash promos only work with the card itself as the payment method: Apple Pay, Google Wallet and PayPal don\'t count.',
+  'Lounges need the physical card or the Priority Pass digital card, not a phone wallet. More than two guests cost $27 each.',
+  'The dining credit skips delivery apps, gift cards and third-party payment services. Pay the restaurant directly.',
+  'Every redemption spends your 1.5x points first, including cash back and partner transfers.',
+  'The $75,000 tier counts calendar-year spend by you and authorized users, but only the primary cardholder gets the perks.',
 ];
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const KEY = 'csr-benefits-v1';
 
 /* ---------- State ---------- */
-const blank = () => ({ settings: { fee: 795, annMonth: 1, annDay: 1, spend: 0, theme: '' }, overrides: {}, custom: [], logs: [] });
+const blank = () => ({ settings: { fee: 795, annMonth: 1, annDay: 1, spend: 0, theme: '', ptTotal: 0, ptBoost: 0, ptUntil: '2027-10-26' }, overrides: {}, custom: [], logs: [], done: {} });
 // Accepts saved data from any source (browser, account, backup file) and keeps only well-formed parts.
 function normalize(s) {
   s = s && typeof s === 'object' ? s : {};
@@ -400,7 +537,9 @@ function normalize(s) {
     .filter(c => c && typeof c.id === 'string' && typeof c.name === 'string' && +c.amount > 0 && ['monthly', 'semiannual', 'calendar', 'cardmember'].includes(c.period))
     .map(c => ({ id: c.id, name: c.name.slice(0, 80), amount: +c.amount, period: c.period, note: '' }));
   const overrides = s.overrides && typeof s.overrides === 'object' && !Array.isArray(s.overrides) ? s.overrides : {};
-  return { settings: { ...b.settings, ...(s.settings && typeof s.settings === 'object' ? s.settings : {}) }, overrides, custom, logs };
+  const done = {};
+  if (s.done && typeof s.done === 'object') for (const k of Object.keys(s.done)) if (s.done[k] === true) done[k] = true;
+  return { settings: { ...b.settings, ...(s.settings && typeof s.settings === 'object' ? s.settings : {}) }, overrides, custom, logs, done };
 }
 let state = blank();
 try { const raw = localStorage.getItem(KEY); if (raw) state = normalize(JSON.parse(raw)); } catch (e) { /* storage unavailable: run in-memory */ }
@@ -535,6 +674,7 @@ function periodFor(b, ref) {
     case 'semiannual': { const h = m < 6 ? 0 : 6; return { start: new Date(y, h, 1), end: new Date(y, h + 6, 0), label: (h ? 'Jul–Dec ' : 'Jan–Jun ') + y }; }
     case 'calendar': return { start: new Date(y, 0, 1), end: new Date(y, 11, 31), label: String(y) };
     case 'cardmember': { const c = cmYear(ref); return { ...c, label: 'Cardmember year' }; }
+    case 'once': return { start: new Date(2000, 0, 1), end: b.until ? parse(b.until) : new Date(2100, 0, 1), label: 'One-time' };
     case 'quadrennial': {
       const last = logsFor(b.id).map(l => l.date).filter(d => d <= ymd(ref)).sort().pop();
       if (last) {
@@ -545,8 +685,8 @@ function periodFor(b, ref) {
     }
   }
 }
-const perYear = b => ({ monthly: 12, semiannual: 2, calendar: 1, cardmember: 1, quadrennial: 0 }[b.period]);
-const periodWord = p => ({ monthly: '/ month', semiannual: '/ half-year', calendar: '/ year', cardmember: '/ cardmember yr', quadrennial: '/ 4 years' }[p]);
+const perYear = b => ({ monthly: 12, semiannual: 2, calendar: 1, cardmember: 1, quadrennial: 0, once: 0 }[b.period]);
+const periodWord = p => ({ monthly: '/ month', semiannual: '/ half-year', calendar: '/ year', cardmember: '/ cardmember yr', quadrennial: '/ 4 years', once: 'one-time value' }[p]);
 
 function status(b) {
   const p = periodFor(b, TODAY);
@@ -560,10 +700,14 @@ function status(b) {
 function missedThisYear(b) {
   if (!['monthly', 'semiannual'].includes(b.period)) return 0;
   const y = TODAY.getFullYear(); let lost = 0;
+  // Only count periods since tracking began (the earliest logged entry), so a new user isn't told they missed the whole year.
+  const first = state.logs.reduce((m, l) => (!m || l.date < m ? l.date : m), '');
+  if (!first) return 0;
   const step = b.period === 'monthly' ? 1 : 6;
   for (let m = 0; m < 12; m += step) {
     const p = periodFor(b, new Date(y, m, 1));
     if (p.end >= TODAY) break;
+    if (ymd(p.end) < first) continue;
     if (b.until && ymd(p.start) > b.until) break;
     lost += Math.max(0, b.amount - sumRange(b.id, p.start, p.end));
   }
@@ -595,7 +739,7 @@ function renderHero() {
   let left = 0, done = 0, tot = 0, lost = 0;
   for (const b of active) {
     const st = status(b);
-    if (b.period !== 'quadrennial') { left += st.left; tot++; if (st.left <= 0.005) done++; }
+    if (!['quadrennial', 'once'].includes(b.period)) { left += st.left; tot++; if (st.left <= 0.005) done++; }
     lost += missedThisYear(b);
   }
   $('sLeft').textContent = money(left);
@@ -606,13 +750,14 @@ function renderHero() {
 function renderBand() {
   const items = benefits().filter(isActive).map(b => ({ b, st: status(b) }))
     .filter(({ b, st }) => b.period !== 'quadrennial' && st.left > 0.005 &&
-      st.daysLeft <= (b.period === 'monthly' ? 7 : 45))
+      st.daysLeft <= ({ monthly: 7, once: 60 }[b.period] || 45))
     .sort((a, b) => a.st.daysLeft - b.st.daysLeft);
   $('band').hidden = !items.length;
   $('bandList').innerHTML = items.map(({ b, st }) => {
     const finalNote = b.until && ymd(st.p.end) >= b.until ? ' · final period' : '';
     const when = st.daysLeft === 0 ? 'resets after today' : `${st.daysLeft} day${st.daysLeft === 1 ? '' : 's'} left`;
-    return `<li><div><div class="what">${money(st.left, true)} ${esc(b.name)}</div><div class="when">${when} (ends ${fmtD(st.p.end)})${finalNote}</div></div>
+    const what = b.period === 'once' ? `Activate ${esc(b.name)} (${money(b.amount)} value)` : `${money(st.left, true)} ${esc(b.name)}`;
+    return `<li><div><div class="what">${what}</div><div class="when">${when} (ends ${fmtD(st.p.end)})${finalNote}</div>${b.tip ? `<div class="tip">${esc(b.tip)}</div>` : ''}</div>
       <button class="small ghost" data-act="log" data-id="${b.id}">Log use</button></li>`;
   }).join('');
 }
@@ -638,11 +783,12 @@ function strip(b) {
 
 function card(b) {
   const st = status(b);
-  const quad = b.period === 'quadrennial';
+  const quad = b.period === 'quadrennial', once = b.period === 'once';
   const full = st.left <= 0.005;
   let pill;
   if (isExpired(b)) pill = `<span class="pill idle">Ended ${fmtD(parse(b.until))}</span>`;
   else if (quad) pill = full ? `<span class="pill good">✓ Next ${fmtD(addDays(st.p.end, 1))}</span>` : `<span class="pill warn">Available</span>`;
+  else if (once) pill = full ? `<span class="pill good">✓ Activated</span>` : `<span class="pill ${st.daysLeft <= 60 ? 'danger' : 'warn'}">Activate by ${fmtD(st.p.end)}</span>`;
   else if (full) pill = `<span class="pill good">✓ Used</span>`;
   else if (st.daysLeft <= (b.period === 'monthly' ? 7 : 45)) pill = `<span class="pill danger">${st.daysLeft}d left</span>`;
   else pill = `<span class="pill ${st.used > 0 ? 'warn' : 'idle'}">${st.used > 0 ? 'Partial' : 'Unused'}</span>`;
@@ -650,10 +796,10 @@ function card(b) {
   return `<article class="card${isExpired(b) ? ' inactive' : ''}">
     <div class="card-head"><div><h3>${esc(b.name)}</h3><div class="sub num">${money(b.amount, true)} ${periodWord(b.period)} · ${esc(st.p.label)}</div></div>${pill}</div>
     <div><div class="meter${full ? ' full' : ''}" role="img" aria-label="${money(st.used, true)} of ${money(b.amount)} used"><i style="width:${st.ratio * 100}%"></i></div>
-    <div class="amounts num" style="margin-top:6px"><span><strong>${money(st.used, true)}</strong> used</span><span>${quad ? '' : `<strong>${money(st.left, true)}</strong> left · resets ${fmtD(addDays(st.p.end, 1))}`}</span></div></div>
+    <div class="amounts num" style="margin-top:6px"><span><strong>${money(st.used, true)}</strong> used</span><span>${quad || once ? '' : `<strong>${money(st.left, true)}</strong> left · resets ${fmtD(addDays(st.p.end, 1))}`}</span></div></div>
     ${strip(b)}
     ${b.note || term ? `<div class="note">${term ? `<strong>${esc(term)}.</strong> ` : ''}${esc(b.note || '')}</div>` : ''}
-    ${isExpired(b) ? '' : `<div class="actions"><button class="ghost small" data-act="log" data-id="${b.id}">Log amount</button>${full ? '' : `<button class="small" data-act="full" data-id="${b.id}">Mark ${money(st.left, true)} used</button>`}</div>`}
+    ${isExpired(b) ? '' : `<div class="actions"><button class="ghost small" data-act="log" data-id="${b.id}">Log amount</button>${full ? '' : `<button class="small" data-act="full" data-id="${b.id}">${once ? 'Mark activated' : `Mark ${money(st.left, true)} used`}</button>`}</div>`}
   </article>`;
 }
 
@@ -661,7 +807,7 @@ function renderCards() {
   const list = benefits().filter(b => !b.hidden).filter(b => {
     if (filter === 'all') return true;
     if (filter === 'open') return isActive(b) && status(b).left > 0.005;
-    if (filter === 'yearly') return ['calendar', 'cardmember', 'quadrennial'].includes(b.period);
+    if (filter === 'yearly') return ['calendar', 'cardmember', 'quadrennial', 'once'].includes(b.period);
     return b.period === filter;
   });
   // Active first, then soonest reset with a balance.
@@ -702,6 +848,65 @@ function renderPerks() {
   $('spendTxt').textContent = sp >= 75000 ? `${money(sp)}: tier unlocked ✓` : `${money(sp)} spent · ${money(75000 - sp)} to go`;
 }
 
+function renderPoints() {
+  const st = state.settings;
+  const total = Math.max(0, +st.ptTotal || 0), boost = Math.min(total, Math.max(0, +st.ptBoost || 0));
+  for (const [id, v] of [['ptTotal', total], ['ptBoost', boost], ['ptUntil', st.ptUntil]]) if (document.activeElement !== $(id)) $(id).value = v || '';
+  const until = /^\d{4}-\d{2}-\d{2}$/.test(st.ptUntil || '') ? parse(st.ptUntil) : null;
+  const live = until && until >= TODAY;
+  const effBoost = live ? boost : 0;
+  const travel = effBoost * 0.015 + (total - effBoost) * 0.01, cash = total * 0.01, gap = effBoost * 0.005;
+  $('ptTiles').innerHTML = `
+    <div class="tile hl"><strong class="num">${money(travel)}</strong><span>worth on Chase Travel</span></div>
+    <div class="tile"><strong class="num">${money(cash)}</strong><span>worth as cash back</span></div>
+    <div class="tile"><strong class="num">${money(gap)}</strong><span>lost if you cash out instead</span></div>`;
+  let pace = '';
+  if (!total) pace = 'Enter your balances from Chase: Ultimate Rewards, then "Point value changes on Chase Travel".';
+  else if (boost && live) {
+    const days = daysBetween(TODAY, until), months = Math.max(1, days / 30.44);
+    const per = Math.ceil(boost / months / 100) * 100;
+    pace = `<strong>${boost.toLocaleString()} points</strong> redeem at 1.5x on Chase Travel until ${fmtD(until)} (${days} days). To use them all, book about <strong class="num">${per.toLocaleString()} points</strong> of Chase Travel a month, roughly <strong class="num">${money(per * 0.015)}</strong> of trips. Any redemption uses these points first, so cashing out or transferring now spends them at 1x.`;
+  } else if (boost && until) pace = `The 1.5x window ended ${fmtD(until)}. All ${total.toLocaleString()} points now redeem at the base rate unless Points Boost or a transfer offers more.`;
+  else pace = 'None of your points are on the 1.5x rate, so look for Points Boost bookings and good partner transfers.';
+  $('ptPace').innerHTML = pace;
+  $('redeemTable').innerHTML = `<thead><tr><th>Option</th><th class="r">Per point</th><th class="r">Your points</th></tr></thead><tbody>` +
+    REDEEM.map(([name, c, label, detail], i) => {
+      let worth = '—';
+      if (total && c !== null) {
+        if (i === 0) worth = live && boost ? money(boost * 0.015) : '—';
+        else if (c === 1) worth = money(total / 100);
+      }
+      return `<tr><td><strong>${esc(name)}</strong><div class="meta">${esc(detail)}</div></td><td class="r num">${esc(label)}</td><td class="r num">${worth}</td></tr>`;
+    }).join('') + '</tbody>';
+  $('partnerList').innerHTML = Object.entries(PARTNERS).map(([k, v]) => `<li><strong>${esc(k)}</strong><span>${esc(v)}</span></li>`).join('');
+  $('earnList').innerHTML = EARN.map(([r, w, d]) => `<li class="earn"><b class="rate num">${esc(r)}</b><div><strong>${esc(w)}</strong><span>${esc(d)}</span></div></li>`).join('');
+}
+
+function renderPlan() {
+  const cm = cmYear(TODAY).end;
+  const items = [
+    ['2026-12-31', 'Last day for the 2026 select-hotel credit', 'Gone for good after this. Book a prepaid 2+ night stay at a listed hotel brand through Chase Travel.'],
+    ['2026-12-31', 'Second-half credits reset', 'The Edit ($250), Exclusive Tables dining ($150) and StubHub ($150) start over Jan 1. Charges count when they post, so don\'t leave it to the last days.'],
+    ['2026-12-31', 'Paze bonus points end', 'Only if Chase sent you the offer.'],
+    ['2027-03-31', 'Lyft 5x points end', 'The $10 monthly ride credit continues until Sep 30, 2027.'],
+    ['2027-06-22', 'Deadline to activate Apple TV and Apple Music', 'Each gives at least 12 months free from the day you activate.'],
+    ['2027-09-30', 'Lyft monthly credit ends', ''],
+    [ymd(cm), 'Travel credit year ends', 'Your $300 travel credit starts over the next day. Set your anniversary in Settings if this date looks wrong.'],
+    [state.settings.ptUntil, '1.5x points on Chase Travel end', 'Any remaining eligible points redeem at 1x afterwards.'],
+    ['2027-12-31', 'StubHub, Peloton and IHG Platinum benefits end', 'Peloton\'s 10x points on equipment end too.'],
+    ['2029-12-31', 'Last day to activate DashPass; DoorDash promos end', ''],
+  ].filter(([d]) => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && d >= todayS).sort((a, b) => a[0].localeCompare(b[0]));
+  $('deadlines').innerHTML = items.map(([d, t, x]) => {
+    const n = daysBetween(TODAY, parse(d));
+    const cls = n <= 45 ? 'danger' : n <= 120 ? 'warn' : 'idle';
+    return `<li><div class="when num">${fmtD(parse(d))}</div><div><strong>${esc(t)}</strong>${x ? `<span>${esc(x)}</span>` : ''}</div><span class="pill ${cls} num">${n === 0 ? 'Today' : n + 'd'}</span></li>`;
+  }).join('');
+  const doneN = CHECKS.filter(([k]) => state.done[k]).length;
+  $('checkCount').textContent = `${doneN} of ${CHECKS.length} done`;
+  $('checks').innerHTML = CHECKS.map(([k, t, x]) => `<li><label><input type="checkbox" data-check="${k}" ${state.done[k] ? 'checked' : ''}><div><strong>${esc(t)}</strong><span>${esc(x)}</span></div></label></li>`).join('');
+  $('gotchas').innerHTML = GOTCHAS.map(g => `<li><span class="g">${esc(g)}</span></li>`).join('');
+}
+
 function renderSettings() {
   const s = state.settings;
   $('feeIn').value = s.fee;
@@ -720,7 +925,7 @@ function applyTheme() {
   if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
 }
 
-function render() { renderHero(); renderBand(); renderCards(); renderLog(); renderPerks(); renderSettings(); }
+function render() { renderHero(); renderBand(); renderCards(); renderPoints(); renderPlan(); renderLog(); renderPerks(); renderSettings(); }
 
 /* ---------- Actions ---------- */
 let toastTimer;
@@ -816,6 +1021,13 @@ $('filters').onclick = e => {
 };
 $('logFilter').onchange = renderLog;
 
+for (const id of ['ptTotal', 'ptBoost']) $(id).oninput = e => { state.settings[id] = Math.max(0, Math.round(+e.target.value || 0)); save(); renderPoints(); };
+$('ptUntil').onchange = e => { state.settings.ptUntil = e.target.value; save(); renderPoints(); renderPlan(); };
+$('checks').addEventListener('change', e => {
+  const k = e.target.dataset.check; if (!k) return;
+  if (e.target.checked) state.done[k] = true; else delete state.done[k];
+  save(); renderPlan();
+});
 $('spendIn').oninput = e => { state.settings.spend = Math.max(0, +e.target.value || 0); save(); renderPerks(); };
 $('feeIn').onchange = e => { state.settings.fee = Math.max(0, +e.target.value || 0); save(); render(); };
 $('annMonth').innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
