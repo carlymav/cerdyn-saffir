@@ -89,6 +89,36 @@ input, select {
 .hero .bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: #fff; max-width: 100%; }
 .hero .bar > b { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--hero-muted); }
 .hero .ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--hero-muted); margin-top: 8px; gap: 8px; }
+.fy { display: flex; align-items: center; gap: 6px; margin-left: -6px; }
+.fy-btn { background: none; border: 0; color: var(--hero-ink); font-size: 20px; line-height: 1; padding: 4px 8px; border-radius: 6px; }
+.fy-btn:hover { background: rgba(255,255,255,.12); }
+.fy-btn:disabled { opacity: .3; cursor: default; background: none; }
+.fy-btn:focus-visible { outline-color: #fff; }
+.hero-side { display: grid; gap: 8px; justify-items: end; text-align: right; }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--hero-ink); cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track { width: 34px; height: 20px; border-radius: 999px; background: rgba(255,255,255,.22); position: relative; flex: none; transition: background .15s; }
+.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input:checked + .track { background: #6fd3a0; }
+.switch input:checked + .track::after { transform: translateX(14px); }
+.switch input:focus-visible + .track { outline: 2px solid #fff; outline-offset: 2px; }
+.partner-note { font-size: 12px; color: var(--hero-muted); max-width: 34ch; }
+@media (prefers-reduced-motion: reduce) { .switch .track, .switch .track::after { transition: none; } }
+@media (max-width: 520px) { .hero-side { justify-items: start; text-align: left; } }
+.fyt td { vertical-align: top; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: 12px; padding: 3px 7px; border-radius: 6px; background: var(--track); color: var(--muted); white-space: nowrap; }
+.chip.full { background: var(--good-soft); color: var(--good); }
+.chip.part { background: var(--accent-soft); color: var(--ink); }
+.chip.miss { background: var(--danger-soft); color: var(--danger); }
+.chip.open { background: var(--warn-soft); color: var(--warn); }
+.chip.carry { border: 1px dashed var(--line); }
+.callout { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; font-size: 14px; max-width: 75ch; }
+.place h3 { margin: 0; font-size: 16px; }
+.place .role { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 6px; }
+.place ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.place + .place { border-top: 1px solid var(--line); padding-top: 14px; }
+.badge-us { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--warn-soft); color: var(--warn); margin-left: 6px; vertical-align: 2px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .stats div { background: rgba(255,255,255,.08); border-radius: 10px; padding: 10px 12px; }
 .stats strong { display: block; font: 400 26px/1.1 var(--serif); }
@@ -196,6 +226,8 @@ td.r, th.r { text-align: right; }
 label.f { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .amt-in { width: 90px; }
+fieldset.visits { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+fieldset.visits label { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; }
 
 dialog { border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--surface); color: var(--ink); width: min(440px, calc(100vw - 32px)); }
 dialog::backdrop { background: rgba(8, 12, 24, .55); }
@@ -223,22 +255,31 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     <button id="logBtn">+ Log a credit</button>
   </header>
 
-  <section class="hero" aria-label="Value captured this cardmember year">
+  <section class="hero" aria-label="Value captured this fee year">
     <div class="hero-top">
       <div>
-        <div class="label">Value captured this cardmember year</div>
+        <div class="fy">
+          <button type="button" class="fy-btn" id="fyPrev" aria-label="Previous fee year">‹</button>
+          <span class="label" id="fyLabel"></span>
+          <button type="button" class="fy-btn" id="fyNext" aria-label="Next fee year">›</button>
+        </div>
         <div class="big num" id="captured">$0</div>
+        <div class="label" id="fyRange"></div>
       </div>
-      <div class="net num" id="net"></div>
+      <div class="hero-side">
+        <div class="net num" id="net"></div>
+        <label class="switch"><input type="checkbox" id="partnerToggle"><span class="track" aria-hidden="true"></span><span id="partnerLabel">Partner card</span></label>
+        <div class="partner-note" id="partnerNote" hidden>Their own lounge access with 2 free guests. Credits are shared with you, not doubled.</div>
+      </div>
     </div>
     <div>
-      <div class="bar" role="img" id="heroBar"><i id="heroFill"></i><b id="feeMark" title="Annual fee"></b></div>
+      <div class="bar" role="img" id="heroBar"><i id="heroFill"></i><b id="feeMark" title="Fees"></b></div>
       <div class="ticks"><span>$0</span><span id="feeTick"></span><span id="potTick"></span></div>
     </div>
     <div class="stats">
-      <div><strong class="num" id="sLeft">$0</strong><span>left this period</span></div>
-      <div><strong class="num" id="sUsed">0 / 0</strong><span>credits used this period</span></div>
-      <div><strong class="num" id="sLost">$0</strong><span>missed this year</span></div>
+      <div><strong class="num" id="sLeft">$0</strong><span>still available this fee year</span></div>
+      <div><strong class="num" id="sFees">$0</strong><span id="sFeesLbl">in fees</span></div>
+      <div><strong class="num" id="sLost">$0</strong><span>missed this fee year</span></div>
     </div>
   </section>
 
@@ -296,6 +337,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   <section data-panel="plan" hidden>
     <div class="stack">
       <div class="panel">
+        <h2 id="fyHead">Fee year</h2>
+        <p class="callout" id="fyCallout"></p>
+        <div style="overflow-x:auto"><table class="fyt" id="fyTable"></table></div>
+        <div class="meta">Use the arrows on the summary at the top to switch fee years.</div>
+      </div>
+      <div class="panel" id="placesPanel">
+        <h2>Your places</h2>
+        <div id="places"></div>
+      </div>
+      <div class="panel">
         <h2>Coming up</h2>
         <ul class="timeline" id="deadlines"></ul>
       </div>
@@ -345,9 +396,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
         <label class="f">Annual fee ($)<input type="number" id="feeIn" min="0" step="1"></label>
         <label class="f">Account anniversary month<select id="annMonth"></select></label>
         <label class="f">Anniversary day<input type="number" id="annDay" min="1" max="31"></label>
+        <label class="f">Partner card fee ($)<input type="number" id="partnerFeeIn" min="0" step="1"></label>
+        <label class="f">Home base<select id="homeSel"></select></label>
         <label class="f">Theme<select id="themeSel"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
       </div>
-      <div class="meta">The annual travel credit and the value-vs-fee summary follow your cardmember year (from the anniversary date). Other credits reset by calendar month or half-year.</div>
+      <fieldset class="visits"><legend class="meta">Places you visit often</legend><div class="row" id="visitBoxes"></div></fieldset>
+      <div class="meta">Your fee year starts on your account anniversary; the travel credit follows it too. Other credits reset by calendar month, half-year or year.</div>
     </div>
     <div class="panel" style="margin-bottom:14px">
       <h2>Benefits</h2>
@@ -420,10 +474,10 @@ const DEFAULTS = [
   { id: 'travel',   name: 'Annual travel credit', amount: 300, period: 'cardmember',
     note: 'Applies automatically to purchases in the travel category: airfare, hotels, rideshare, transit, parking, tolls. The credited portion earns no points. A charge counts in the year it posts, not the day you buy.',
     tip: 'Any travel charge works: a train ticket, parking, a flight or a hotel deposit.' },
-  { id: 'edit',     name: 'The Edit hotel credit', amount: 250, period: 'semiannual',
+  { id: 'edit',     name: 'The Edit hotel credit', amount: 250, period: 'semiannual', from: '2026-01-01',
     note: 'Prepaid "Pay Now" stays of 2+ nights at The Edit properties booked through Chase Travel. Each stay also includes daily breakfast for 2, a $100 property credit and an upgrade when available. The credited portion earns no points.',
     tip: 'Book a prepaid 2-night stay on Chase Travel under The Edit and pay with the card, not points.' },
-  { id: 'hotel26',  name: 'Chase Travel select-hotel credit', amount: 250, period: 'calendar', until: '2026-12-31',
+  { id: 'hotel26',  name: 'Chase Travel select-hotel credit', amount: 250, period: 'calendar', from: '2026-01-01', until: '2026-12-31',
     note: '2026 only. Prepaid "Pay Now" stays of 2+ nights through Chase Travel at IHG, Montage, Pendry, Omni, Virgin, Minor or Pan Pacific hotels. The credited portion earns no points.',
     tip: 'Gone after Dec 31. Book a prepaid 2-night stay at an IHG, Omni, Virgin or other listed brand on Chase Travel.' },
   { id: 'dining',   name: 'Exclusive Tables dining credit', amount: 150, period: 'semiannual',
@@ -432,16 +486,16 @@ const DEFAULTS = [
   { id: 'stubhub',  name: 'StubHub / viagogo credit', amount: 150, period: 'semiannual', until: '2027-12-31', activation: true,
     note: 'Activate once in the Chase app. Tickets bought on stubhub.com, viagogo.com or their apps. Gift cards and UK events (redirected to stubhub.co.uk) don\'t count. No minimum.',
     tip: 'Buy any event tickets on stubhub.com or the StubHub app. Gift cards don\'t count.' },
-  { id: 'ddrest',   name: 'DoorDash restaurant promo', amount: 15, period: 'monthly', until: '2029-12-31', activation: true,
+  { id: 'ddrest', us: true,   name: 'DoorDash restaurant promo', amount: 15, period: 'monthly', until: '2029-12-31', activation: true,
     note: '$15 off one qualifying order each month while in the DashPass membership you activated with this card. Applies to the subtotal only. Unused value is lost, and it can\'t be combined across orders.',
     tip: 'Order something of $15 or more on DoorDash and pick the promo at checkout.' },
-  { id: 'ddother',  name: 'DoorDash grocery & retail promos', amount: 20, period: 'monthly', until: '2029-12-31', activation: true,
+  { id: 'ddother', us: true,  name: 'DoorDash grocery & retail promos', amount: 20, period: 'monthly', until: '2029-12-31', activation: true,
     note: 'Two $10-off promos each month, each on a separate non-restaurant order (grocery, convenience, retail). Subtotal only.',
     tip: 'Two separate non-restaurant orders of $10 or more: groceries, pharmacy, convenience store.' },
-  { id: 'lyft',     name: 'Lyft credit', amount: 10, period: 'monthly', until: '2027-09-30',
+  { id: 'lyft', us: true,     name: 'Lyft credit', amount: 10, period: 'monthly', until: '2027-09-30',
     note: '$10 off the ride subtotal each month (Standard, Extra Comfort, XL, Black or Black SUV). The card must be the payment method in the Lyft app: Apple Pay and PayPal don\'t count. Lyft rides also earn 5x points through Mar 31, 2027.',
     tip: 'Take one Lyft ride, paid with the card itself (not Apple Pay).' },
-  { id: 'peloton',  name: 'Peloton membership credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true,
+  { id: 'peloton', us: true,  name: 'Peloton membership credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true,
     note: 'Activate in the Chase app, then sign in at onepeloton.com/digital/promotions/chase with this card on file. Memberships bought through the Apple or Google app stores don\'t count.',
     tip: 'Keep a Peloton membership billed to the card (not through an app store).' },
   { id: 'appletv',  name: 'Apple TV subscription', amount: 156, period: 'once', until: '2027-06-22', activation: true,
@@ -493,6 +547,35 @@ const PARTNERS = {
   Hotels: 'IHG One Rewards, Marriott Bonvoy, World of Hyatt',
 };
 
+// Place guides. us: whether US-only benefits work there.
+const PLACES = {
+  london: { name: 'London', us: false, tips: [
+    'US-only credits don\'t work here: DoorDash promos and DashPass, Lyft (not in the UK), and Peloton purchases made outside the US.',
+    'StubHub: stubhub.com sends UK events to stubhub.co.uk, which doesn\'t count. The terms do cover viagogo.com, so check whether a London event checks out there.',
+    'Heathrow Terminal 2 has an Air Canada Maple Leaf Lounge you can use when flying Star Alliance, for example United to Houston. Priority Pass also has lounges at Heathrow and Gatwick; check the Priority Pass app for your terminal.',
+    'The travel credit covers purchases coded as travel, which normally includes rail, Tube and taxi charges, and works with no foreign transaction fee.',
+    'British Airways (Avios) and Virgin Atlantic, both based at Heathrow, are transfer partners. Avios also works on Iberia and Aer Lingus.',
+  ] },
+  houston: { name: 'Houston', us: true, tips: [
+    'Save the US-only credits for trips here: Lyft ($10 a month, 5x points), both DoorDash promos ($35 a month) and DashPass.',
+    'Omni Houston is one of the brands for the 2026 select-hotel credit (prepaid 2+ nights through Chase Travel, by Dec 31). IHG has many Houston hotels too, and your IHG Platinum status applies.',
+    'Bush Intercontinental is a United (Star Alliance) hub, and both United and British Airways fly London to Houston.',
+  ] },
+  louisville: { name: 'Louisville', us: true, tips: [
+    'US-only credits work here: Lyft, the DoorDash promos and DashPass.',
+    'Omni Louisville counts for the 2026 select-hotel credit if you book a prepaid 2+ night stay through Chase Travel by Dec 31.',
+    'Louisville\'s airport is small, so check the Priority Pass app for lounges there before you count on one. Connections often run through larger hubs.',
+  ] },
+  rio: { name: 'Rio de Janeiro', us: false, tips: [
+    'US-only credits don\'t work here: DoorDash, Lyft and DashPass.',
+    'British Airways flies London to Rio (Galeão), so Avios transfers can cover the trip.',
+    'IHG and Hyatt both have Rio hotels. A prepaid Chase Travel booking at an IHG property counts for the 2026 select-hotel credit; Hyatt is a transfer partner.',
+    'The card has no foreign transaction fees, and restaurants still earn 3x.',
+  ] },
+  'other-us': { name: 'Elsewhere in the US', us: true, tips: [] },
+  'other-intl': { name: 'Elsewhere outside the US', us: false, tips: ['US-only credits (DoorDash, Lyft, Peloton purchases) don\'t work outside the US.'] },
+};
+
 // One-time set-up steps: [key, title, detail]
 const CHECKS = [
   ['lyft', 'Add the card to the Lyft app', 'Whoever on the account adds a card first gets the monthly credit. Don\'t pay through Apple Pay or PayPal.'],
@@ -525,7 +608,7 @@ const MONTHS = ['January','February','March','April','May','June','July','August
 const KEY = 'csr-benefits-v1';
 
 /* ---------- State ---------- */
-const blank = () => ({ settings: { fee: 795, annMonth: 1, annDay: 1, spend: 0, theme: '', ptTotal: 0, ptBoost: 0, ptUntil: '2027-10-26' }, overrides: {}, custom: [], logs: [], done: {} });
+const blank = () => ({ settings: { fee: 795, annMonth: 1, annDay: 1, spend: 0, theme: '', ptTotal: 0, ptBoost: 0, ptUntil: '2027-10-26', partner: false, partnerFee: 195, home: '', visits: [] }, overrides: {}, custom: [], logs: [], done: {} });
 // Accepts saved data from any source (browser, account, backup file) and keeps only well-formed parts.
 function normalize(s) {
   s = s && typeof s === 'object' ? s : {};
@@ -696,54 +779,87 @@ function status(b) {
   return { p, used, left, daysLeft, ratio: Math.min(1, used / b.amount) };
 }
 
-/* Money missed: completed past periods in the current calendar year with unused balance. */
-function missedThisYear(b) {
-  if (!['monthly', 'semiannual'].includes(b.period)) return 0;
-  const y = TODAY.getFullYear(); let lost = 0;
-  // Only count periods since tracking began (the earliest logged entry), so a new user isn't told they missed the whole year.
-  const first = state.logs.reduce((m, l) => (!m || l.date < m ? l.date : m), '');
-  if (!first) return 0;
-  const step = b.period === 'monthly' ? 1 : 6;
-  for (let m = 0; m < 12; m += step) {
-    const p = periodFor(b, new Date(y, m, 1));
-    if (p.end >= TODAY) break;
-    if (ymd(p.end) < first) continue;
-    if (b.until && ymd(p.start) > b.until) break;
-    lost += Math.max(0, b.amount - sumRange(b.id, p.start, p.end));
-  }
-  return lost;
-}
-
 /* ---------- Rendering ---------- */
 const $ = id => document.getElementById(id);
 let filter = 'all';
 
+let fyOffset = 0;
+const feeYear = off => cmYear(new Date(TODAY.getFullYear() + off, TODAY.getMonth(), TODAY.getDate()));
+const trackStart = () => state.logs.reduce((m, l) => (!m || l.date < m ? l.date : m), '');
+const fees = () => (+state.settings.fee || 0) + (state.settings.partner ? (+state.settings.partnerFee || 0) : 0);
+const homePlace = () => PLACES[state.settings.home] || null;
+const usOnlyHere = b => b.us && homePlace() && !homePlace().us;
+
+/* Every credit period that overlaps a fee year, clipped to it. cap is what could still be
+   claimed inside the fee year (the period amount minus anything used before the fee year began). */
+function windowsFor(b, fy) {
+  const out = [], fs = fy.start, fe = fy.end;
+  const add = p => {
+    let ws = p.start > fs ? p.start : fs, we = p.end < fe ? p.end : fe;
+    if (b.from) { if (ymd(we) < b.from) return; if (ymd(ws) < b.from) ws = parse(b.from); }
+    if (b.until) { if (ymd(ws) > b.until) return; if (ymd(we) > b.until) we = parse(b.until); }
+    if (we < ws) return;
+    const before = p.start < ws ? sumRange(b.id, p.start, addDays(ws, -1)) : 0;
+    const cap = Math.max(0, b.amount - before);
+    out.push({ p, ws, we, cap, used: sumRange(b.id, ws, we), carries: p.end > fe && !(b.until && ymd(p.end) > b.until && ymd(we) === b.until) });
+  };
+  const y0 = fs.getFullYear();
+  switch (b.period) {
+    case 'monthly': for (let d = new Date(y0, fs.getMonth(), 1); d <= fe; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) add(periodFor(b, d)); break;
+    case 'semiannual': for (let d = new Date(y0, fs.getMonth() < 6 ? 0 : 6, 1); d <= fe; d = new Date(d.getFullYear(), d.getMonth() + 6, 1)) add(periodFor(b, d)); break;
+    case 'calendar': for (let y = y0; y <= fe.getFullYear(); y++) add(periodFor(b, new Date(y, 0, 1))); break;
+    case 'cardmember': add({ start: fs, end: fe, label: 'Cardmember year' }); break;
+    case 'once': if (!logsFor(b.id).some(l => l.date < ymd(fs))) add({ start: new Date(2000, 0, 1), end: b.until ? parse(b.until) : fe, label: 'One-time' }); break;
+    case 'quadrennial': { const u = sumRange(b.id, fs, fe); if (u) out.push({ p: { label: 'Used' }, ws: fs, we: fe, cap: u, used: u, carries: false }); break; }
+  }
+  return out;
+}
+
+function fySummary(fy) {
+  const ts = trackStart(), rows = [];
+  let potential = 0, open = 0, lost = 0;
+  for (const b of benefits().filter(x => !x.hidden)) {
+    const ws = windowsFor(b, fy);
+    if (!ws.length) continue;
+    let cap = 0, used = 0;
+    for (const w of ws) {
+      const left = Math.max(0, w.cap - w.used);
+      cap += w.cap; used += Math.min(w.used, w.cap);
+      if (w.we >= TODAY) open += left;
+      else if (!w.carries && ts && ymd(w.ws) >= ts.slice(0, 8) + '01') { lost += left; w.missed = left > 0.005; }
+    }
+    potential += cap;
+    rows.push({ b, ws, cap, used });
+  }
+  return { rows, potential, open, lost };
+}
+
 function renderHero() {
-  const { start, end } = cmYear(TODAY);
-  $('cmRange').textContent = `Cardmember year ${fmtD(start)} – ${fmtD(end)} · ${daysBetween(TODAY, end)} days left`;
-  const s0 = ymd(start), e0 = ymd(end);
+  const cur = feeYear(0);
+  $('cmRange').textContent = `Fee year ${fmtD(cur.start)} – ${fmtD(cur.end)} · ${daysBetween(TODAY, cur.end)} days left`;
+  const fy = feeYear(fyOffset);
+  const s0 = ymd(fy.start), e0 = ymd(fy.end);
+  $('fyLabel').textContent = (fyOffset === 0 ? 'This fee year' : fyOffset < 0 ? 'Past fee year' : 'Next fee year') + ` · ${fy.start.getFullYear()}–${String(fy.end.getFullYear()).slice(2)}`;
+  $('fyRange').textContent = `${fmtD(fy.start)} – ${fmtD(fy.end)}`;
+  $('fyPrev').disabled = fyOffset <= -3; $('fyNext').disabled = fyOffset >= 1;
   const captured = state.logs.reduce((t, l) => l.date >= s0 && l.date <= e0 ? t + l.amt : t, 0);
-  const fee = +state.settings.fee || 0;
-  const active = benefits().filter(isActive);
-  const potential = active.reduce((t, b) => t + b.amount * perYear(b), 0);
+  const { potential, open, lost } = fySummary(fy);
+  const fee = fees(), partner = !!state.settings.partner, pf = +state.settings.partnerFee || 0;
   const scale = Math.max(potential, captured, fee, 1);
   $('captured').textContent = money(captured);
   const net = captured - fee;
-  $('net').textContent = net >= 0 ? `${money(net)} ahead of the ${money(fee)} fee` : `${money(-net)} to cover the ${money(fee)} fee`;
+  $('net').textContent = net >= 0 ? `${money(net)} ahead of ${money(fee)} in fees` : `${money(-net)} to cover ${money(fee)} in fees`;
   $('heroFill').style.width = (captured / scale * 100) + '%';
   $('feeMark').style.left = (fee / scale * 100) + '%';
-  $('feeTick').textContent = 'Fee ' + money(fee);
+  $('feeTick').textContent = 'Fees ' + money(fee);
   $('potTick').textContent = money(potential) + ' available';
-  $('heroBar').setAttribute('aria-label', `${money(captured)} captured of ${money(potential)} available; annual fee ${money(fee)}`);
-
-  let left = 0, done = 0, tot = 0, lost = 0;
-  for (const b of active) {
-    const st = status(b);
-    if (!['quadrennial', 'once'].includes(b.period)) { left += st.left; tot++; if (st.left <= 0.005) done++; }
-    lost += missedThisYear(b);
-  }
-  $('sLeft').textContent = money(left);
-  $('sUsed').textContent = `${done} / ${tot}`;
+  $('heroBar').setAttribute('aria-label', `${money(captured)} captured of ${money(potential)} available this fee year; fees ${money(fee)}`);
+  $('partnerToggle').checked = partner;
+  $('partnerLabel').textContent = `Partner card (+${money(pf)})`;
+  $('partnerNote').hidden = !partner;
+  $('sLeft').textContent = money(open);
+  $('sFees').textContent = money(fee);
+  $('sFeesLbl').textContent = partner ? `in fees (${money(+state.settings.fee || 0)} + ${money(pf)} partner)` : 'in fees';
   $('sLost').textContent = money(lost);
 }
 
@@ -757,7 +873,7 @@ function renderBand() {
     const finalNote = b.until && ymd(st.p.end) >= b.until ? ' · final period' : '';
     const when = st.daysLeft === 0 ? 'resets after today' : `${st.daysLeft} day${st.daysLeft === 1 ? '' : 's'} left`;
     const what = b.period === 'once' ? `Activate ${esc(b.name)} (${money(b.amount)} value)` : `${money(st.left, true)} ${esc(b.name)}`;
-    return `<li><div><div class="what">${what}</div><div class="when">${when} (ends ${fmtD(st.p.end)})${finalNote}</div>${b.tip ? `<div class="tip">${esc(b.tip)}</div>` : ''}</div>
+    return `<li><div><div class="what">${what}</div><div class="when">${when} (ends ${fmtD(st.p.end)})${finalNote}</div>${b.tip ? `<div class="tip">${usOnlyHere(b) ? 'US only. ' : ''}${esc(b.tip)}</div>` : ''}</div>
       <button class="small ghost" data-act="log" data-id="${b.id}">Log use</button></li>`;
   }).join('');
 }
@@ -792,9 +908,9 @@ function card(b) {
   else if (full) pill = `<span class="pill good">✓ Used</span>`;
   else if (st.daysLeft <= (b.period === 'monthly' ? 7 : 45)) pill = `<span class="pill danger">${st.daysLeft}d left</span>`;
   else pill = `<span class="pill ${st.used > 0 ? 'warn' : 'idle'}">${st.used > 0 ? 'Partial' : 'Unused'}</span>`;
-  const term = [b.activation ? 'Activation required' : '', b.until ? 'Through ' + fmtD(parse(b.until)) : ''].filter(Boolean).join(' · ');
+  const term = [usOnlyHere(b) ? 'US only: use it on US trips' : '', b.activation ? 'Activation required' : '', b.until ? 'Through ' + fmtD(parse(b.until)) : ''].filter(Boolean).join(' · ');
   return `<article class="card${isExpired(b) ? ' inactive' : ''}">
-    <div class="card-head"><div><h3>${esc(b.name)}</h3><div class="sub num">${money(b.amount, true)} ${periodWord(b.period)} · ${esc(st.p.label)}</div></div>${pill}</div>
+    <div class="card-head"><div><h3>${esc(b.name)}${usOnlyHere(b) ? '<span class="badge-us">US only</span>' : ''}</h3><div class="sub num">${money(b.amount, true)} ${periodWord(b.period)} · ${esc(st.p.label)}</div></div>${pill}</div>
     <div><div class="meter${full ? ' full' : ''}" role="img" aria-label="${money(st.used, true)} of ${money(b.amount)} used"><i style="width:${st.ratio * 100}%"></i></div>
     <div class="amounts num" style="margin-top:6px"><span><strong>${money(st.used, true)}</strong> used</span><span>${quad || once ? '' : `<strong>${money(st.left, true)}</strong> left · resets ${fmtD(addDays(st.p.end, 1))}`}</span></div></div>
     ${strip(b)}
@@ -882,6 +998,45 @@ function renderPoints() {
   $('earnList').innerHTML = EARN.map(([r, w, d]) => `<li class="earn"><b class="rate num">${esc(r)}</b><div><strong>${esc(w)}</strong><span>${esc(d)}</span></div></li>`).join('');
 }
 
+function renderFeeYear() {
+  const fy = feeYear(fyOffset);
+  const { rows, potential } = fySummary(fy);
+  const fe = fmtD(fy.end), fs = fmtD(fy.start);
+  $('fyHead').textContent = `Fee year ${fs} – ${fe}`;
+  const semis = rows.find(r => r.b.period === 'semiannual');
+  let call = `Your fee is charged on your account anniversary (${fs}), but most credits reset on calendar dates. A credit counts toward this fee year when you use it between ${fs} and ${fe}.`;
+  if (semis && semis.ws.length > 2) call += ` That's why this fee year includes ${semis.ws.length} half-year periods for The Edit, dining and StubHub. The last one only counts here if you use it by ${fe}; after that it belongs to the next fee year.`;
+  $('fyCallout').textContent = call;
+  const label = w => {
+    if (w.p.label === 'One-time' || w.p.label === 'Cardmember year' || w.p.label === 'Used') return w.p.label === 'One-time' ? 'Activate by ' + fmtD(w.we) : w.p.label;
+    const partial = (w.ws > w.p.start || w.we < w.p.end);
+    const base = w.p.label.length <= 9 && /^[A-Z]/.test(w.p.label) && w.p.label.indexOf('–') < 0 ? `${w.p.label.slice(0, 3)} ${w.ws.getFullYear()}` : w.p.label;
+    return base + (partial ? (w.ws > w.p.start ? ` from ${fmtD(w.ws)}` : ` to ${fmtD(w.we)}`) : '');
+  };
+  const chip = w => {
+    const left = Math.max(0, w.cap - w.used);
+    const cls = w.cap > 0 && left <= 0.005 ? 'full' : w.missed ? 'miss' : w.we < TODAY ? (w.used > 0 ? 'part' : '') : (w.used > 0 ? 'part' : 'open');
+    const tip = `${label(w)}: ${money(w.used, true)} of ${money(w.cap, true)} used${w.carries ? '. Unused value carries into the next fee year.' : ''}`;
+    return `<span class="chip ${cls}${w.carries ? ' carry' : ''}" title="${esc(tip)}">${esc(label(w))}</span>`;
+  };
+  $('fyTable').innerHTML = `<thead><tr><th>Benefit</th><th>Periods in this fee year</th><th class="r">Used</th><th class="r">Available</th></tr></thead><tbody>` +
+    rows.map(({ b, ws, cap, used }) => {
+      const periods = b.period === 'monthly'
+        ? `<span class="chip">${ws.filter(w => w.cap > 0 && w.used >= w.cap - 0.005).length} of ${ws.length} months used</span>`
+        : ws.map(chip).join('');
+      return `<tr><td><strong>${esc(b.name)}</strong>${usOnlyHere(b) ? '<span class="badge-us">US only</span>' : ''}</td><td><div class="chips">${periods}</div></td><td class="r num">${money(used, true)}</td><td class="r num">${money(cap)}</td></tr>`;
+    }).join('') + `</tbody><tfoot><tr><th>Total</th><th></th><th class="r num">${money(rows.reduce((t, r) => t + r.used, 0), true)}</th><th class="r num">${money(potential)}</th></tr></tfoot>`;
+}
+
+function renderPlaces() {
+  const st = state.settings;
+  const ids = [st.home, ...(Array.isArray(st.visits) ? st.visits : [])].filter((k, i, a) => k && PLACES[k] && a.indexOf(k) === i);
+  const list = ids.filter(k => PLACES[k].tips.length);
+  $('placesPanel').hidden = false;
+  $('places').innerHTML = list.length ? list.map(k => `<div class="place"><h3>${esc(PLACES[k].name)}<span class="role">${k === st.home ? 'Home base' : 'Visit often'}</span></h3><ul>${PLACES[k].tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')
+    : `<div class="meta">Choose your home base and the places you visit in Settings to get tips for each one.</div>`;
+}
+
 function renderPlan() {
   const cm = cmYear(TODAY).end;
   const items = [
@@ -913,6 +1068,11 @@ function renderSettings() {
   $('annMonth').value = s.annMonth;
   $('annDay').value = s.annDay;
   $('themeSel').value = s.theme || '';
+  $('partnerFeeIn').value = s.partnerFee;
+  $('homeSel').innerHTML = '<option value="">Not set</option>' + Object.entries(PLACES).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+  $('homeSel').value = PLACES[s.home] ? s.home : '';
+  const visits = Array.isArray(s.visits) ? s.visits : [];
+  $('visitBoxes').innerHTML = Object.entries(PLACES).filter(([k]) => !k.startsWith('other') && k !== s.home).map(([k, v]) => `<label><input type="checkbox" data-visit="${k}" ${visits.includes(k) ? 'checked' : ''}>${esc(v.name)}</label>`).join('');
   $('benTable').innerHTML = `<thead><tr><th>Benefit</th><th>Resets</th><th class="r">Amount</th><th>Show</th><th></th></tr></thead><tbody>` +
     benefits().map(b => `<tr><td>${esc(b.name)}${isExpired(b) ? ' <span class="meta">(ended)</span>' : ''}</td><td class="meta">${periodWord(b.period).replace('/ ', '')}</td>
       <td class="r"><input class="amt-in num" type="number" min="0" step="0.01" value="${b.amount}" data-amt="${b.id}" aria-label="Amount for ${esc(b.name)}"></td>
@@ -925,7 +1085,7 @@ function applyTheme() {
   if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
 }
 
-function render() { renderHero(); renderBand(); renderCards(); renderPoints(); renderPlan(); renderLog(); renderPerks(); renderSettings(); }
+function render() { renderHero(); renderBand(); renderCards(); renderPoints(); renderFeeYear(); renderPlan(); renderPlaces(); renderLog(); renderPerks(); renderSettings(); }
 
 /* ---------- Actions ---------- */
 let toastTimer;
@@ -1027,6 +1187,17 @@ $('checks').addEventListener('change', e => {
   const k = e.target.dataset.check; if (!k) return;
   if (e.target.checked) state.done[k] = true; else delete state.done[k];
   save(); renderPlan();
+});
+$('partnerToggle').onchange = e => { state.settings.partner = e.target.checked; save(); renderHero(); };
+$('fyPrev').onclick = () => { fyOffset = Math.max(-3, fyOffset - 1); renderHero(); renderFeeYear(); };
+$('fyNext').onclick = () => { fyOffset = Math.min(1, fyOffset + 1); renderHero(); renderFeeYear(); };
+$('partnerFeeIn').onchange = e => { state.settings.partnerFee = Math.max(0, +e.target.value || 0); save(); render(); };
+$('homeSel').onchange = e => { state.settings.home = e.target.value; state.settings.visits = (state.settings.visits || []).filter(v => v !== e.target.value); save(); render(); };
+$('visitBoxes').addEventListener('change', e => {
+  const k = e.target.dataset.visit; if (!k) return;
+  const v = new Set(Array.isArray(state.settings.visits) ? state.settings.visits : []);
+  if (e.target.checked) v.add(k); else v.delete(k);
+  state.settings.visits = [...v]; save(); renderPlaces();
 });
 $('spendIn').oninput = e => { state.settings.spend = Math.max(0, +e.target.value || 0); save(); renderPerks(); };
 $('feeIn').onchange = e => { state.settings.fee = Math.max(0, +e.target.value || 0); save(); render(); };
