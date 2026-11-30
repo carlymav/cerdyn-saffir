@@ -118,6 +118,14 @@ input, select {
 .place .role { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 6px; }
 .place ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
 .place + .place { border-top: 1px solid var(--line); padding-top: 14px; }
+.card-groups { display: grid; gap: 22px; }
+.card-group { display: grid; gap: 10px; }
+.group-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 2px solid var(--line); padding-bottom: 6px; }
+.gname { font: 400 24px/1.1 var(--serif); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.gname.csr { border-left: 4px solid var(--accent); padding-left: 10px; }
+.gname.united { border-left: 4px solid var(--muted); padding-left: 10px; }
+tr.grp th { font-size: 13px; color: var(--ink); background: var(--track); padding: 6px 8px; }
+.perks li.perk-h { font: 400 20px/1.2 var(--serif); border-bottom: 2px solid var(--line); padding: 8px 0 4px; }
 .badge-card { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; background: var(--accent-soft); color: var(--accent); }
 .badge-card.united { background: var(--track); color: var(--ink); }
 .badge-us { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--warn-soft); color: var(--warn); margin-left: 6px; vertical-align: 2px; }
@@ -316,7 +324,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       <button data-f="csr" aria-pressed="false" class="ucard" hidden>Sapphire</button>
       <button data-f="united" aria-pressed="false" class="ucard" hidden>United</button>
     </div>
-    <div class="grid" id="cards"></div>
+    <div id="cards" class="card-groups"></div>
   </section>
 
   <section data-panel="points" hidden>
@@ -568,7 +576,7 @@ const DEFAULTS = [
     note: 'Statement credit on purchases made directly with JSX, the semi-private jet service, up to $100 per card year. Mostly useful in Texas, Florida, California and the Southwest.' },
   { id: 'uavis', card: 'united', name: 'Avis / Budget TravelBank credit', amount: 50, period: 'cardmember', links: [['cars.united.com', 'https://cars.united.com']],
     note: '$25 in United TravelBank cash on each of your first two Avis or Budget rentals of 2+ days booked through cars.united.com with your MileagePlus number. TravelBank cash expires 12 months after it\'s issued.' },
-  { id: 'uride', card: 'united', name: 'Rideshare credit', amount: 5, period: 'monthly', activation: true,
+  { id: 'uride', card: 'united', name: 'Rideshare credit (any service)', amount: 5, period: 'monthly', activation: true,
     note: 'Up to $5 back each month on rideshare charged to the Explorer. You must enroll again each calendar year; it starts the day after you enroll. Credits post in 6 to 8 weeks.',
     tip: 'Charge one rideshare a month to the Explorer card.' },
   { id: 'uinsta', card: 'united', us: true, name: 'Instacart credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true, links: [['Activate Instacart+', 'https://www.instacart.com/p/chase-united']],
@@ -590,10 +598,12 @@ const PERKS = [
   ['No foreign transaction fees', 'Use it abroad with no extra fee.'],
 ];
 const UNITED_PERKS = [
-  ['Free first checked bag (United)', 'For you and one companion on the same reservation, on United-operated flights. You must buy the ticket with the Explorer card and put your MileagePlus number on the booking.'],
-  ['Cardmember award pricing (United)', 'At least 10% fewer miles on United award flights (15% with Premier status), booked from your own MileagePlus account.'],
-  ['Priority boarding (United)', 'For you and companions on your reservation, with your MileagePlus number on the booking.'],
-  ['25% back on board (United)', 'Statement credit on food, drinks and Wi-Fi bought on United flights, and premium drinks in United Clubs, paid with the Explorer.'],
+  ['Free first checked bag', 'For you and one companion on the same reservation, on United-operated flights. You must buy the ticket with the Explorer card and put your MileagePlus number on the booking.'],
+  ['Cardmember award pricing', 'At least 10% fewer miles on United award flights (15% with Premier status), booked from your own MileagePlus account.'],
+  ['Priority boarding', 'For you and companions on your reservation, with your MileagePlus number on the booking.'],
+  ['25% back on board', 'Statement credit on food, drinks and Wi-Fi bought on United flights, and premium drinks in United Clubs, paid with the Explorer.'],
+  ['DashPass (not needed)', 'The Explorer also offers a free year of DashPass plus a $10 grocery or retail DoorDash promo. You can only hold one DashPass, and the Sapphire\'s comes with better promos ($15 + 2 × $10 a month), so keep that one.'],
+  ['Trip protection', 'Weaker than the Sapphire\'s: see the protections table above.'],
 ];
 
 // Ways to earn: [rate, where, detail]
@@ -657,21 +667,21 @@ const PLACES = {
 
 // One-time set-up steps: [key, title, detail]
 const CHECKS = [
-  ['lyft', 'Add the card to the Lyft app', 'Whoever on the account adds a card first gets the monthly credit. Don\'t pay through Apple Pay or PayPal.'],
-  ['dashpass', 'Activate DashPass in the DoorDash app', 'Set the card as your default payment method; the app then offers the free membership. Needed for the monthly promos.'],
-  ['stubhub', 'Activate the StubHub credit', 'One tap in the Chase app.'],
-  ['peloton', 'Activate the Peloton credit', 'Activate in the Chase app, then sign in at onepeloton.com/digital/promotions/chase.'],
-  ['opentable', 'Verify the card on OpenTable', 'Unlocks Exclusive Tables reservations, the restaurants that qualify for the dining credit.'],
-  ['appletv', 'Activate Apple TV (by Jun 22, 2027)', 'In the Chase app. Starts a 12-month free subscription.'],
-  ['applemusic', 'Activate Apple Music (by Jun 22, 2027)', 'In the Chase app. Starts a 12-month free subscription.'],
-  ['ihg', 'Link IHG One Rewards for Platinum Elite', 'In the Chase app. Takes up to 3 weeks to appear.'],
+  ['lyft', 'Add the Sapphire to the Lyft app', 'Whoever on the account adds a card first gets the monthly credit. Don\'t pay through Apple Pay or PayPal.'],
+  ['dashpass', 'Activate DashPass with the Sapphire', 'In the DoorDash app, set the Sapphire as your default payment method; the app then offers the free membership. Needed for the monthly promos.'],
+  ['stubhub', 'Activate the Sapphire StubHub credit', 'One tap in the Chase app, on the Sapphire. Purchases before activation don\'t count.'],
+  ['peloton', 'Activate the Sapphire Peloton credit', 'Activate in the Chase app, then sign in at onepeloton.com/digital/promotions/chase.'],
+  ['opentable', 'Verify the Sapphire on OpenTable', 'Unlocks Exclusive Tables reservations, the restaurants that qualify for the dining credit.'],
+  ['appletv', 'Activate Apple TV on the Sapphire (by Jun 22, 2027)', 'In the Chase app. Starts a 12-month free subscription.'],
+  ['applemusic', 'Activate Apple Music on the Sapphire (by Jun 22, 2027)', 'In the Chase app. Starts a 12-month free subscription.'],
+  ['ihg', 'Link IHG One Rewards for Platinum Elite (Sapphire)', 'In the Chase app. Takes up to 3 weeks to appear.'],
   ['national', 'Enroll in National Emerald Club Executive', 'Free with Visa Infinite at nationalcar.com/offer/infinite.'],
-  ['pp', 'Add the Priority Pass digital card', 'You\'re auto-enrolled; get the digital card from the Chase app (More, then Explore Lounges).'],
-  ['ttp', 'Apply for Global Entry or TSA PreCheck', 'Charge the fee to the card for a credit of up to $120.'],
+  ['pp', 'Add the Priority Pass digital card (Sapphire)', 'You\'re auto-enrolled; get the digital card from the Chase app (More, then Explore Lounges).'],
+  ['ttp', 'Apply for Global Entry or TSA PreCheck', 'Each card has its own $120 credit every 4 years. Charge the fee to whichever card\'s credit is available.'],
 ];
 
 const UNITED_CHECKS = [
-  ['uride', 'Enroll in the United rideshare credit (every January)', 'In the Chase app under United card benefits. It only counts rides from the day after you enroll.'],
+  ['uride', 'Enroll in the Explorer rideshare credit (every January)', 'In the Chase app under United card benefits. It only counts rides from the day after you enroll.'],
   ['uinsta', 'Activate Instacart+ with the Explorer', 'At instacart.com/p/chase-united. Needs a US address; three months free, then 25% off.'],
   ['ump', 'Save your MileagePlus number on United bookings', 'Needed for the free checked bag, priority boarding and cardmember award pricing.'],
   ['uclubpass', 'Check your United Club pass expiry dates', 'In the United app wallet. Unused passes can\'t be replaced.'],
@@ -989,7 +999,7 @@ function renderBand() {
     const finalNote = b.until && ymd(st.p.end) >= b.until ? ' · final period' : '';
     const when = st.daysLeft === 0 ? 'resets after today' : `${st.daysLeft} day${st.daysLeft === 1 ? '' : 's'} left`;
     const what = b.period === 'once' ? `Activate ${esc(b.name)} (${money(b.amount)} value)` : `${money(st.left, true)} ${esc(b.name)}`;
-    return `<li><div><div class="what">${what}</div><div class="when">${when} (ends ${fmtD(st.p.end)})${finalNote}</div>${b.tip ? `<div class="tip">${usOnlyHere(b) ? 'US only. ' : ''}${esc(b.tip)}</div>` : ''}</div>
+    return `<li><div><div class="what">${what}${cardTag(b)}</div><div class="when">${when} (ends ${fmtD(st.p.end)})${finalNote}</div>${b.tip ? `<div class="tip">${usOnlyHere(b) ? 'US only. ' : ''}${esc(b.tip)}</div>` : ''}</div>
       <button class="small ghost" data-act="log" data-id="${b.id}">Log use</button></li>`;
   }).join('');
 }
@@ -1026,7 +1036,7 @@ function card(b) {
   else pill = `<span class="pill ${st.used > 0 ? 'warn' : 'idle'}">${st.used > 0 ? 'Partial' : 'Unused'}</span>`;
   const term = [usOnlyHere(b) ? 'US only: use it on US trips' : '', b.activation ? 'Activation required' : '', b.until ? 'Through ' + fmtD(parse(b.until)) : ''].filter(Boolean).join(' · ');
   return `<article class="card${isExpired(b) ? ' inactive' : ''}">
-    <div class="card-head"><div><h3>${esc(b.name)}${usOnlyHere(b) ? '<span class="badge-us">US only</span>' : ''}${state.settings.united ? `<span class="badge-card ${b.card}">${b.card === 'united' ? 'United' : 'Sapphire'}</span>` : ''}</h3><div class="sub num">${money(b.amount, true)} ${periodWord(b.period)} · ${esc(st.p.label)}</div></div>${pill}</div>
+    <div class="card-head"><div><h3>${esc(b.name)}${usOnlyHere(b) ? '<span class="badge-us">US only</span>' : ''}</h3><div class="sub num">${money(b.amount, true)} ${periodWord(b.period)} · ${esc(st.p.label)}</div></div>${pill}</div>
     <div><div class="meter${full ? ' full' : ''}" role="img" aria-label="${money(st.used, true)} of ${money(b.amount)} used"><i style="width:${st.ratio * 100}%"></i></div>
     <div class="amounts num" style="margin-top:6px"><span><strong>${money(st.used, true)}</strong> used</span><span>${quad || once ? '' : `<strong>${money(st.left, true)}</strong> left · resets ${fmtD(addDays(st.p.end, 1))}`}</span></div></div>
     ${strip(b)}
@@ -1036,6 +1046,8 @@ function card(b) {
   </article>`;
 }
 
+const CARD_NAME = { csr: 'Sapphire Reserve', united: 'United Explorer' };
+const cardTag = b => state.settings.united && b.card ? `<span class="badge-card ${b.card}">${b.card === 'united' ? 'United' : 'Sapphire'}</span>` : '';
 function renderCards() {
   document.querySelectorAll('#filters .ucard').forEach(x => { x.hidden = !state.settings.united; });
   if (!state.settings.united && (filter === 'csr' || filter === 'united')) filter = 'all';
@@ -1048,7 +1060,15 @@ function renderCards() {
   });
   // Active first, then soonest reset with a balance.
   list.sort((a, b) => (isExpired(a) - isExpired(b)) || ((status(a).left <= 0.005) - (status(b).left <= 0.005)) || (status(a).daysLeft - status(b).daysLeft));
-  $('cards').innerHTML = list.length ? list.map(card).join('') : `<div class="empty">Nothing here. Every credit in this view is used up.</div>`;
+  if (!list.length) { $('cards').innerHTML = `<div class="empty">Nothing here. Every credit in this view is used up.</div>`; return; }
+  if (!state.settings.united) { $('cards').innerHTML = `<div class="grid">${list.map(card).join('')}</div>`; return; }
+  // Both cards: one section per card so it's always clear which card a credit belongs to.
+  $('cards').innerHTML = ['csr', 'united'].map(c => {
+    const items = list.filter(b => b.card === c);
+    if (!items.length) return '';
+    const fee = c === 'united' ? +state.settings.uFee || 0 : (+state.settings.fee || 0) + (state.settings.partner ? +state.settings.partnerFee || 0 : 0);
+    return `<section class="card-group"><div class="group-h"><h2 class="gname ${c}">${CARD_NAME[c]}</h2><span class="meta">${items.length} credit${items.length === 1 ? '' : 's'} · ${money(fee)} a year in fees</span></div><div class="grid">${items.map(card).join('')}</div></section>`;
+  }).join('');
 }
 
 function renderLog() {
@@ -1070,14 +1090,17 @@ function renderLog() {
     }
     const b = bens[l.bid];
     const name = l.bid === 'offer' ? 'Chase Offer' : b ? b.name : 'Removed benefit';
-    html += `<li><div><div>${esc(name)}</div><div class="d">${fmtD(parse(l.date))}${l.note ? ` · <span class="n">${esc(l.note)}</span>` : ''}</div></div>
+    html += `<li><div><div>${esc(name)}${b ? cardTag(b) : ''}</div><div class="d">${fmtD(parse(l.date))}${l.note ? ` · <span class="n">${esc(l.note)}</span>` : ''}</div></div>
       <strong class="num">${money(l.amt, true)}</strong><button class="link" data-act="del" data-id="${l.id}" aria-label="Delete entry">✕</button></li>`;
   }
   $('logList').innerHTML = html + '</ul>';
 }
 
 function renderPerks() {
-  $('perkList').innerHTML = (state.settings.united ? PERKS.concat(UNITED_PERKS) : PERKS).map(([t, d]) => `<li><strong>${esc(t)}</strong><span>${esc(d)}</span></li>`).join('');
+  const li = ([t, d]) => `<li><strong>${esc(t)}</strong><span>${esc(d)}</span></li>`;
+  $('perkList').innerHTML = state.settings.united
+    ? `<li class="perk-h">Sapphire Reserve</li>${PERKS.map(li).join('')}<li class="perk-h">United Explorer</li>${UNITED_PERKS.map(li).join('')}`
+    : PERKS.map(li).join('');
   const sp = +state.settings.spend || 0;
   if (document.activeElement !== $('spendIn')) $('spendIn').value = sp || '';
   $('spendMeter').querySelector('i').style.width = Math.min(100, sp / 75000 * 100) + '%';
@@ -1147,11 +1170,12 @@ function renderFeeYear() {
     return `<span class="chip ${cls}${w.carries ? ' carry' : ''}" title="${esc(tip)}">${esc(label(w))}</span>`;
   };
   $('fyTable').innerHTML = `<thead><tr><th>Benefit</th><th>Periods in this fee year</th><th class="r">Used</th><th class="r">Available</th></tr></thead><tbody>` +
-    rows.map(({ b, ws, cap, used }) => {
+    rows.slice().sort((x, y) => (x.b.card === 'united') - (y.b.card === 'united')).map(({ b, ws, cap, used }, i, arr) => {
+      const head = state.settings.united && (i === 0 || arr[i - 1].b.card !== b.card) ? `<tr class="grp"><th colspan="4">${CARD_NAME[b.card]}</th></tr>` : '';
       const periods = b.period === 'monthly'
         ? `<span class="chip">${ws.filter(w => w.cap > 0 && w.used >= w.cap - 0.005).length} of ${ws.length} months used</span>`
         : ws.map(chip).join('');
-      return `<tr><td><strong>${esc(b.name)}</strong>${usOnlyHere(b) ? '<span class="badge-us">US only</span>' : ''}</td><td><div class="chips">${periods}</div></td><td class="r num">${money(used, true)}</td><td class="r num">${money(cap)}</td></tr>`;
+      return head + `<tr><td><strong>${esc(b.name)}</strong>${usOnlyHere(b) ? '<span class="badge-us">US only</span>' : ''}</td><td><div class="chips">${periods}</div></td><td class="r num">${money(used, true)}</td><td class="r num">${money(cap)}</td></tr>`;
     }).join('') + `</tbody><tfoot><tr><th>Total</th><th></th><th class="r num">${money(rows.reduce((t, r) => t + r.used, 0), true)}</th><th class="r num">${money(potential)}</th></tr></tfoot>`;
 }
 
@@ -1258,7 +1282,7 @@ function renderSettings() {
   const visits = Array.isArray(s.visits) ? s.visits : [];
   $('visitBoxes').innerHTML = Object.entries(PLACES).filter(([k]) => !k.startsWith('other') && k !== s.home).map(([k, v]) => `<label><input type="checkbox" data-visit="${k}" ${visits.includes(k) ? 'checked' : ''}>${esc(v.name)}</label>`).join('');
   $('benTable').innerHTML = `<thead><tr><th>Benefit</th><th>Resets</th><th class="r">Amount</th><th>Show</th><th></th></tr></thead><tbody>` +
-    benefits().map(b => `<tr><td>${esc(b.name)}${isExpired(b) ? ' <span class="meta">(ended)</span>' : ''}</td><td class="meta">${periodWord(b.period).replace('/ ', '')}</td>
+    benefits().map(b => `<tr><td>${esc(b.name)}${cardTag(b)}${isExpired(b) ? ' <span class="meta">(ended)</span>' : ''}</td><td class="meta">${periodWord(b.period).replace('/ ', '')}</td>
       <td class="r"><input class="amt-in num" type="number" min="0" step="0.01" value="${b.amount}" data-amt="${b.id}" aria-label="Amount for ${esc(b.name)}"></td>
       <td><input type="checkbox" ${b.hidden ? '' : 'checked'} data-show="${b.id}" aria-label="Show ${esc(b.name)}"></td>
       <td>${b.custom ? `<button class="link" data-act="rmben" data-id="${b.id}" aria-label="Remove ${esc(b.name)}">✕</button>` : ''}</td></tr>`).join('') + '</tbody>';
