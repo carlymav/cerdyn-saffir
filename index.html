@@ -549,7 +549,7 @@ const DEFAULTS = [
     note: 'Activate in the Chase app by Jun 22, 2027 for at least 12 months free (a $144 value). An existing Apple Music subscription pauses while it runs. Apple One subscribers get $8/month off instead.',
     tip: 'Activate it in the Chase app. It runs 12 months from the day you activate.' },
   { id: 'ge', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],       name: 'Global Entry / TSA PreCheck / NEXUS', amount: 120, period: 'quadrennial',
-    note: 'One application fee credit every 4 years. Pay the government site or an authorized TSA enrollment provider directly: application-help services don\'t qualify.' },
+    note: 'One application fee credit every 4 years, counted from when the last credit posted. Pay the government site or an authorized TSA enrollment provider directly: application-help services don\'t qualify. Not sure when you last got it? The benefit page in the Chase app or a call to Chase will tell you; log it here with that date and this card shows when you\'re next eligible.' },
 
   // United Explorer. "cardmember" periods follow the United account anniversary.
   { id: 'uclub', card: 'united', name: 'United Club passes', amount: 118, period: 'cardmember',
@@ -569,7 +569,7 @@ const DEFAULTS = [
     note: '$10 off one Instacart order of $10+ each month while you have Instacart+ (3 months free, then 25% off $99/year, billed to the Explorer). Needs a US address. Unused credit is lost.',
     tip: 'Place one Instacart order of $10+ this month.' },
   { id: 'uge', card: 'united', name: 'Global Entry / TSA PreCheck (Explorer)', amount: 120, period: 'quadrennial', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],
-    note: 'A second, separate credit every 4 years. Your Sapphire has one too, so one card can cover your own application and the other someone else\'s, such as your partner\'s, when charged to that card.' },
+    note: 'A second, separate credit every 4 years, on its own clock. Your Sapphire has one too, so one card can cover your own application and the other someone else\'s, such as your partner\'s, when charged to that card. The United benefits page shows "$0 of $120 used" when it\'s available. Log past credits here with their date to see when you\'re next eligible.' },
 ];
 
 // [title, detail] for perks that aren't statement credits.
@@ -1012,7 +1012,7 @@ function card(b) {
   const full = st.left <= 0.005;
   let pill;
   if (isExpired(b)) pill = `<span class="pill idle">Ended ${fmtD(parse(b.until))}</span>`;
-  else if (quad) pill = full ? `<span class="pill good">✓ Next ${fmtD(addDays(st.p.end, 1))}</span>` : `<span class="pill warn">Available</span>`;
+  else if (quad) pill = full ? `<span class="pill good">✓ Next ${fmtD(addDays(st.p.end, 1))}</span>` : logsFor(b.id).length ? `<span class="pill warn">Available</span>` : `<span class="pill idle">Check eligibility</span>`;
   else if (once) pill = full ? `<span class="pill good">✓ Activated</span>` : `<span class="pill ${st.daysLeft <= 60 ? 'danger' : 'warn'}">Activate by ${fmtD(st.p.end)}</span>`;
   else if (full) pill = `<span class="pill good">✓ Used</span>`;
   else if (st.daysLeft <= (b.period === 'monthly' ? 7 : 45)) pill = `<span class="pill danger">${st.daysLeft}d left</span>`;
