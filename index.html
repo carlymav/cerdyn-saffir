@@ -415,6 +415,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       <div class="amounts"><span id="uSpendTxt"></span><span>$20,000</span></div>
       <div class="note meta">$10,000 earns $100 in United TravelBank cash; $20,000 earns a 10,000-mile award discount. Both expire 12 months after they're issued. Every $20 also earns 1 PQP toward Premier status, up to 1,000.</div>
     </div>
+    <div class="panel" style="margin-bottom:14px">
+      <h2>Travel & purchase protections</h2>
+      <p class="meta" style="margin:0;max-width:72ch">Coverage applies when at least part of the trip or purchase is paid with the card (or its Chase rewards). It covers you, your spouse or domestic partner, and children under 26; the guide defines domestic partner as sharing a home and at least one financial arrangement, such as a joint lease or bank account. Most protections pay only after the airline, hotel or your own insurance.</p>
+      <div style="overflow-x:auto"><table id="protTable"></table></div>
+      <p class="meta" id="protContacts" style="margin:0"></p>
+    </div>
     <div class="panel">
       <h2>Non-credit perks</h2>
       <ul class="perks" id="perkList"></ul>
@@ -579,8 +585,7 @@ const PERKS = [
   ['IHG One Rewards Platinum Elite', 'Free through Dec 31, 2027. Link your IHG account in the Chase app (takes up to 3 weeks), and give your IHG number when you book or check in.'],
   ['Complimentary DashPass', '$0 delivery fees on eligible DoorDash and Caviar orders. Activate by Dec 31, 2029 with the card as your payment method; it\'s required for the monthly DoorDash promos.'],
   ['Reserve Travel Designers', 'Free trip-planning service for the primary cardholder, with no agency fees. Bookings earn 8x only when booked through Chase Travel.'],
-  ['Rental cars', 'Primary collision coverage when you decline the rental company\'s waiver. Visa Infinite rates: discounts at Avis and Hertz, up to 15% off at SIXT, and a free upgrade to National Emerald Club Executive (enroll at nationalcar.com/offer/infinite).'],
-  ['Trip & purchase protections', 'Trip delay, cancellation and interruption, lost and delayed bags, emergency evacuation, purchase and return protection, and extended warranty. Pay with the card to be covered.'],
+  ['Rental car discounts', 'Visa Infinite rates: discounts at Avis and Hertz, up to 15% off at SIXT, and a free upgrade to National Emerald Club Executive (enroll at nationalcar.com/offer/infinite). Damage coverage is in the protections table above.'],
   ['Visa Infinite Concierge', 'Free help with reservations, tickets and errands. You pay for anything they buy for you.'],
   ['No foreign transaction fees', 'Use it abroad with no extra fee.'],
 ];
@@ -681,6 +686,8 @@ const GOTCHAS = [
   'Lounges need the physical card or the Priority Pass digital card, not a phone wallet. More than two guests cost $27 each.',
   'The dining credit skips delivery apps, gift cards and third-party payment services. Pay the restaurant directly.',
   'Every redemption spends your 1.5x points first, including cash back and partner transfers.',
+  'Report a delayed or lost bag to the airline before you leave the airport and keep the report; card claims are due within 20 days.',
+  'Award tickets booked with miles from flying aren\'t "paid with the card" unless you pay the taxes and fees with it, so do that to keep the trip protection.',
   'The $75,000 tier counts calendar-year spend by you and authorized users, but only the primary cardholder gets the perks.',
 ];
 const UNITED_GOTCHAS = [
@@ -1157,8 +1164,33 @@ function renderPlaces() {
     : `<div class="meta">Choose your home base and the places you visit in Settings to get tips for each one.</div>`;
 }
 
+// From the Guides to Benefits (Sapphire effective 06/11/26, United effective 10/01/24).
+// [protection, Sapphire, United (null = not offered), how to claim]
+const PROTECTIONS = [
+  ['Trip delay', 'Delay of 6+ hours or an overnight stay: up to $500 per person for meals, hotel, essentials', 'Delay of 12+ hours or an overnight stay: up to $500 per person', 'Keep receipts and the airline\'s delay notice. Claim within 60 days.'],
+  ['Trip cancellation & interruption', 'Up to $10,000 per person, $20,000 per trip, $40,000 a year, for prepaid non-refundable costs', 'Up to $1,500 per person, $6,000 per trip', 'Tell the airline or hotel straight away. Claim within 20 days, documents within 90.'],
+  ['Baggage delay', 'Bags 6+ hours late: $100 a day for up to 5 days', 'Bags 6+ hours late: $100 a day for up to 3 days', 'Report it to the airline before leaving the airport. Claim within 20 days.'],
+  ['Lost or damaged luggage', 'Up to $3,000 per person (jewelry and electronics $500 each), after the airline pays', 'Same: up to $3,000 per person', 'Report it to the airline before leaving the airport. Claim within 20 days.'],
+  ['Emergency evacuation', 'Up to $100,000 on trips of 5 to 60 days, 100+ miles from home', null, 'Call the benefit administrator first, 24 hours a day.'],
+  ['Emergency medical & dental', 'Up to $2,500 ($50 deductible) while traveling', null, 'Claim within 90 days of treatment.'],
+  ['Rental car damage', 'Primary, up to $75,000, worldwide, rentals up to 31 days', 'Primary, up to $60,000, worldwide, rentals up to 31 days', 'Decline the rental company\'s collision waiver and pay with the card. Report damage right away.'],
+  ['Travel accident', '$1,000,000 on a common carrier; $100,000 otherwise', '$500,000 on a common carrier; $100,000 otherwise', 'Claim within 20 days.'],
+  ['Purchase protection', 'Theft or damage within 120 days: up to $10,000 per item, $50,000 a year', 'Same: 120 days, $10,000 per item', 'Police report within 48 hours for theft. Claim within 90 days.'],
+  ['Return protection', 'Store won\'t take it back within 90 days: up to $500 per item, $1,000 a year', null, 'Claim within 90 days of purchase.'],
+  ['Extended warranty', 'Adds 1 year to a US manufacturer\'s warranty of 3 years or less', 'Same', 'Claim within 90 days of the failure. UK-only warranties may not qualify.'],
+  ['Roadside assistance', 'Up to $50 a call, 4 calls a year, in the US and Canada', 'Same', 'Call the benefit administrator.'],
+];
+function renderProtections() {
+  const u = !!state.settings.united;
+  $('protTable').innerHTML = `<thead><tr><th>Protection</th><th>Sapphire Reserve</th>${u ? '<th>United Explorer</th>' : ''}<th>To claim</th></tr></thead><tbody>` +
+    PROTECTIONS.map(([n, c, x, how]) => `<tr><td><strong>${esc(n)}</strong></td><td>${esc(c)}</td>${u ? `<td>${x ? esc(x) : '<span class="meta">Not included</span>'}</td>` : ''}<td class="meta">${esc(how)}</td></tr>`).join('') + '</tbody>';
+  $('protContacts').innerHTML = `File claims at <strong>chasecardbenefits.com</strong>. Sapphire benefit line: <strong>1-800-350-1697</strong> (from abroad, call collect <strong>+1-214-503-2954</strong>).` +
+    (u ? ` United Explorer: <strong>1-800-350-2919</strong> (collect <strong>+1-214-503-2953</strong>).` : '');
+}
+
 const WHICH = [
-  ['United flights', 'Explorer', '6x on the fare as a MileagePlus member plus 3x from the card, and it\'s required for the free checked bag.'],
+  ['United flights', 'Explorer, usually', '6x on the fare plus 3x from the card, and required for the free checked bag. The trade-off: the Explorer\'s trip protection is much weaker (12-hour delay trigger, $1,500 cancellation cover). For an expensive or tightly connected trip, the Sapphire\'s cover may be worth more than the bag.'],
+  ['Taxes on award tickets', 'Sapphire or Explorer', 'Paying even part of a trip with a card brings in that card\'s trip protection. Pay award taxes with the Sapphire for its 6-hour delay and $10,000 cancellation cover, or with the Explorer to get the free bag.'],
   ['Other airlines and hotels booked direct', 'Sapphire', '4x points.'],
   ['Trips booked on Chase Travel', 'Sapphire', '8x points, and the only way to trigger The Edit and select-hotel credits.'],
   ['Restaurants', 'Sapphire', '3x points (Explorer gives 2x miles).'],
@@ -1237,7 +1269,7 @@ function applyTheme() {
   if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
 }
 
-function render() { renderHero(); renderBand(); renderCards(); renderPoints(); renderWhich(); renderFeeYear(); renderPlan(); renderPlaces(); renderLog(); renderImport(); renderPerks(); renderSettings(); }
+function render() { renderHero(); renderBand(); renderCards(); renderPoints(); renderWhich(); renderProtections(); renderFeeYear(); renderPlan(); renderPlaces(); renderLog(); renderImport(); renderPerks(); renderSettings(); }
 
 /* ---------- Chase CSV import ---------- */
 function parseCSV(text) {
