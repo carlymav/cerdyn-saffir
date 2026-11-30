@@ -685,7 +685,7 @@ const GOTCHAS = [
 ];
 const UNITED_GOTCHAS = [
   'The United free checked bag only applies when the ticket was bought with the Explorer card and has your MileagePlus number on it.',
-  'StubHub tickets bought on StubHub\'s UK site show up as "STUBHUB INTERNATIONAL" and don\'t earn the Sapphire StubHub credit.',
+  'StubHub purchases processed by StubHub International (shown that way on the statement) don\'t earn the Sapphire StubHub credit, and neither does anything bought before you activate it.',
   'United TravelBank cash (from the Avis credit and the $10,000 spend reward) expires 12 months after it\'s issued.',
 ];
 
@@ -1278,7 +1278,7 @@ function analyze(rowsByCard) {
   const csr = rowsByCard.csr || [], uni = rowsByCard.united || [];
   const buys = rs => rs.filter(r => r.type === 'Sale');
   for (const r of buys(csr).concat(buys(uni)).filter(r => /STUBHUB INTERNATIONAL/i.test(r.desc)))
-    out.push(`${money(-r.amt, true)} at STUBHUB INTERNATIONAL on ${fmtD(parse(r.date))} got no StubHub credit: StubHub's UK site isn't covered. Buy on stubhub.com or viagogo.com.`);
+    out.push(`${money(-r.amt, true)} at STUBHUB INTERNATIONAL on ${fmtD(parse(r.date))} got no StubHub credit. Either the credit wasn't activated before the purchase, or the charge came from StubHub International, which the terms exclude. Ask Chase which it was. Next time, check the benefit shows Activated and buy on stubhub.com in dollars.`);
   const ota = buys(csr).filter(r => r.date >= since && /BKG\*|BOOKING\.C|BOOKING\.COM|EXPEDIA|HOTELS\.COM|AGODA/i.test(r.desc));
   const otaSum = -ota.reduce((t, r) => t + r.amt, 0);
   if (otaSum > 200) out.push(`${money(otaSum)} of travel booked through Booking.com and similar sites in the last 12 months earned 1x. The same bookings on Chase Travel earn 8x (about ${Math.round(otaSum * 7).toLocaleString()} more points) and are the only way to use The Edit and select-hotel credits.`);
