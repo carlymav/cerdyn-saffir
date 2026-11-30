@@ -167,6 +167,9 @@ nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: 
 .strip .cell.now { outline: 2px solid var(--ink); outline-offset: 1px; }
 .strip .lbls { display: grid; gap: 3px; font-size: 10px; color: var(--muted); text-align: center; }
 .card .note { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.card .links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+.card .links a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.card .links a:hover { text-decoration: underline; }
 .card .actions { display: flex; gap: 8px; margin-top: auto; }
 .card .actions button { flex: 1; }
 .card.inactive { opacity: .6; }
@@ -474,16 +477,16 @@ const DEFAULTS = [
   { id: 'travel',   name: 'Annual travel credit', amount: 300, period: 'cardmember',
     note: 'Applies automatically to purchases in the travel category: airfare, hotels, rideshare, transit, parking, tolls. The credited portion earns no points. A charge counts in the year it posts, not the day you buy.',
     tip: 'Any travel charge works: a train ticket, parking, a flight or a hotel deposit.' },
-  { id: 'edit',     name: 'The Edit hotel credit', amount: 250, period: 'semiannual', from: '2026-01-01',
+  { id: 'edit', links: [['Search Edit hotels', 'https://edithotelsearch.com/'], ['The Edit by Chase', 'https://www.theeditbychase.com']],     name: 'The Edit hotel credit', amount: 250, period: 'semiannual', from: '2026-01-01',
     note: 'Prepaid "Pay Now" stays of 2+ nights at The Edit properties booked through Chase Travel. Each stay also includes daily breakfast for 2, a $100 property credit and an upgrade when available. The credited portion earns no points.',
     tip: 'Book a prepaid 2-night stay on Chase Travel under The Edit and pay with the card, not points.' },
-  { id: 'hotel26',  name: 'Chase Travel select-hotel credit', amount: 250, period: 'calendar', from: '2026-01-01', until: '2026-12-31',
+  { id: 'hotel26', links: [['Chase Travel', 'https://www.chase.com/travel']],  name: 'Chase Travel select-hotel credit', amount: 250, period: 'calendar', from: '2026-01-01', until: '2026-12-31',
     note: '2026 only. Prepaid "Pay Now" stays of 2+ nights through Chase Travel at IHG, Montage, Pendry, Omni, Virgin, Minor or Pan Pacific hotels. The credited portion earns no points.',
     tip: 'Gone after Dec 31. Book a prepaid 2-night stay at an IHG, Omni, Virgin or other listed brand on Chase Travel.' },
-  { id: 'dining',   name: 'Exclusive Tables dining credit', amount: 150, period: 'semiannual',
+  { id: 'dining', links: [['Exclusive Tables on OpenTable', 'https://www.opentable.com/sapphire-reserve-exclusive-tables']],   name: 'Exclusive Tables dining credit', amount: 150, period: 'semiannual',
     note: 'Pay with the card at a Sapphire Reserve Exclusive Tables restaurant (find them on OpenTable after verifying your card there). Delivery apps, gift cards and third-party payment services don\'t count.',
     tip: 'Find an Exclusive Tables restaurant on OpenTable and pay the bill in person with the card.' },
-  { id: 'stubhub',  name: 'StubHub / viagogo credit', amount: 150, period: 'semiannual', until: '2027-12-31', activation: true,
+  { id: 'stubhub', links: [['StubHub', 'https://www.stubhub.com'], ['viagogo', 'https://www.viagogo.com']],  name: 'StubHub / viagogo credit', amount: 150, period: 'semiannual', until: '2027-12-31', activation: true,
     note: 'Activate once in the Chase app. Tickets bought on stubhub.com, viagogo.com or their apps. Gift cards and UK events (redirected to stubhub.co.uk) don\'t count. No minimum.',
     tip: 'Buy any event tickets on stubhub.com or the StubHub app. Gift cards don\'t count.' },
   { id: 'ddrest', us: true,   name: 'DoorDash restaurant promo', amount: 15, period: 'monthly', until: '2029-12-31', activation: true,
@@ -495,7 +498,7 @@ const DEFAULTS = [
   { id: 'lyft', us: true,     name: 'Lyft credit', amount: 10, period: 'monthly', until: '2027-09-30',
     note: '$10 off the ride subtotal each month (Standard, Extra Comfort, XL, Black or Black SUV). The card must be the payment method in the Lyft app: Apple Pay and PayPal don\'t count. Lyft rides also earn 5x points through Mar 31, 2027.',
     tip: 'Take one Lyft ride, paid with the card itself (not Apple Pay).' },
-  { id: 'peloton', us: true,  name: 'Peloton membership credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true,
+  { id: 'peloton', links: [['Peloton sign-up for Chase', 'https://www.onepeloton.com/digital/promotions/chase']], us: true,  name: 'Peloton membership credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true,
     note: 'Activate in the Chase app, then sign in at onepeloton.com/digital/promotions/chase with this card on file. Memberships bought through the Apple or Google app stores don\'t count.',
     tip: 'Keep a Peloton membership billed to the card (not through an app store).' },
   { id: 'appletv',  name: 'Apple TV subscription', amount: 156, period: 'once', until: '2027-06-22', activation: true,
@@ -504,7 +507,7 @@ const DEFAULTS = [
   { id: 'applemusic', name: 'Apple Music subscription', amount: 144, period: 'once', until: '2027-06-22', activation: true,
     note: 'Activate in the Chase app by Jun 22, 2027 for at least 12 months free (a $144 value). An existing Apple Music subscription pauses while it runs. Apple One subscribers get $8/month off instead.',
     tip: 'Activate it in the Chase app. It runs 12 months from the day you activate.' },
-  { id: 'ge',       name: 'Global Entry / TSA PreCheck / NEXUS', amount: 120, period: 'quadrennial',
+  { id: 'ge', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],       name: 'Global Entry / TSA PreCheck / NEXUS', amount: 120, period: 'quadrennial',
     note: 'One application fee credit every 4 years. Pay the government site or an authorized TSA enrollment provider directly: application-help services don\'t qualify.' },
 ];
 
@@ -915,6 +918,7 @@ function card(b) {
     <div class="amounts num" style="margin-top:6px"><span><strong>${money(st.used, true)}</strong> used</span><span>${quad || once ? '' : `<strong>${money(st.left, true)}</strong> left · resets ${fmtD(addDays(st.p.end, 1))}`}</span></div></div>
     ${strip(b)}
     ${b.note || term ? `<div class="note">${term ? `<strong>${esc(term)}.</strong> ` : ''}${esc(b.note || '')}</div>` : ''}
+    ${b.links ? `<div class="links">${b.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>` : ''}
     ${isExpired(b) ? '' : `<div class="actions"><button class="ghost small" data-act="log" data-id="${b.id}">Log amount</button>${full ? '' : `<button class="small" data-act="full" data-id="${b.id}">${once ? 'Mark activated' : `Mark ${money(st.left, true)} used`}</button>`}</div>`}
   </article>`;
 }
