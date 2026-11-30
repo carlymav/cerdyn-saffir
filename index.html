@@ -580,8 +580,8 @@ const DEFAULTS = [
     note: 'Up to $5 back each month on rideshare charged to the Explorer. You must enroll again each calendar year; it starts the day after you enroll. Credits post in 6 to 8 weeks.',
     tip: 'Charge one rideshare a month to the Explorer card.' },
   { id: 'uinsta', card: 'united', us: true, name: 'Instacart credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true, links: [['Activate Instacart+', 'https://www.instacart.com/p/chase-united']],
-    note: '$10 off one Instacart order of $10+ each month while you have Instacart+ (3 months free, then 25% off $99/year, billed to the Explorer). Needs a US address. Unused credit is lost.',
-    tip: 'Place one Instacart order of $10+ this month.' },
+    note: 'One $10 coupon a month, applied automatically to your first order of the month paid with the Explorer (not Apple Pay or Google Pay). Expires at month end; not for alcohol or restaurant orders. Needs Instacart+: 3 months free, then $74/year through 2027, auto-renewing unless you cancel. Instacart+ also gives $0 delivery on grocery orders of $10+ ($35 at Costco), Peacock and NYT Cooking. US addresses only. Activate on the 1st of a month: the first coupon expires at the end of the month you enroll.',
+    tip: 'Order something on Instacart for someone in the US, paid with the Explorer.' },
   { id: 'uge', card: 'united', name: 'Global Entry / TSA PreCheck (Explorer)', amount: 120, period: 'quadrennial', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],
     note: 'A second, separate credit every 4 years, on its own clock. Your Sapphire has one too, so one card can cover your own application and the other someone else\'s, such as your partner\'s, when charged to that card. The United benefits page shows "$0 of $120 used" when it\'s available. Log past credits here with their date to see when you\'re next eligible.' },
 ];
@@ -682,7 +682,7 @@ const CHECKS = [
 
 const UNITED_CHECKS = [
   ['uride', 'Enroll in the Explorer rideshare credit (every January)', 'In the Chase app under United card benefits. It only counts rides from the day after you enroll.'],
-  ['uinsta', 'Activate Instacart+ with the Explorer', 'At instacart.com/p/chase-united. Needs a US address; three months free, then 25% off.'],
+  ['uinsta', 'Activate Instacart+ with the Explorer (on the 1st of a month)', 'In the Instacart app: Settings, Your Instacart+ membership, Unlock special offers, Redeem. Needs a US address. Free for 3 months, then $74/year: set a reminder to cancel if you won\'t use it monthly.'],
   ['ump', 'Save your MileagePlus number on United bookings', 'Needed for the free checked bag, priority boarding and cardmember award pricing.'],
   ['uclubpass', 'Check your United Club pass expiry dates', 'In the United app wallet. Unused passes can\'t be replaced.'],
 ];
