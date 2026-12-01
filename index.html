@@ -20,7 +20,7 @@
   --bg: #eef1f6; --surface: #ffffff; --ink: #121a2b; --muted: #5b6680; --line: #d8deea;
   --accent: #1f4fa8; --accent-ink: #ffffff; --accent-soft: #dde6f6; --track: #e7ebf3;
   --good: #1f7a4d; --good-soft: #dcefe4; --warn: #8f5d0f; --warn-soft: #f7ecd6;
-  --danger: #b8392a; --danger-soft: #f8e1dd;
+  --danger: #b8392a; --danger-soft: #f8e1dd; --united: #6d3fb8; --united-soft: #ece4f8;
   --hero-a: #14295c; --hero-b: #1f4fa8; --hero-ink: #f3f6fc; --hero-muted: #b9c6e4;
   --serif: "Instrument Serif", Georgia, serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -31,7 +31,7 @@
     --bg: #0b1020; --surface: #141b2e; --ink: #e6eaf3; --muted: #96a0b8; --line: #26304a;
     --accent: #7aa2ff; --accent-ink: #0b1020; --accent-soft: #1c2a4d; --track: #222b42;
     --good: #4cc38a; --good-soft: #15342a; --warn: #e9b450; --warn-soft: #3a2d14;
-    --danger: #ff7e6b; --danger-soft: #3d1e19;
+    --danger: #ff7e6b; --danger-soft: #3d1e19; --united: #b69cf2; --united-soft: #2a2145;
     --hero-a: #101c3d; --hero-b: #1b3473; --hero-ink: #eef2fb; --hero-muted: #a6b4d6;
     color-scheme: dark;
   }
@@ -40,7 +40,7 @@
   --bg: #0b1020; --surface: #141b2e; --ink: #e6eaf3; --muted: #96a0b8; --line: #26304a;
   --accent: #7aa2ff; --accent-ink: #0b1020; --accent-soft: #1c2a4d; --track: #222b42;
   --good: #4cc38a; --good-soft: #15342a; --warn: #e9b450; --warn-soft: #3a2d14;
-  --danger: #ff7e6b; --danger-soft: #3d1e19;
+  --danger: #ff7e6b; --danger-soft: #3d1e19; --united: #b69cf2; --united-soft: #2a2145;
   --hero-a: #101c3d; --hero-b: #1b3473; --hero-ink: #eef2fb; --hero-muted: #a6b4d6;
   color-scheme: dark;
 }
@@ -118,6 +118,29 @@ input, select {
 .place .role { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 6px; }
 .place ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
 .place + .place { border-top: 1px solid var(--line); padding-top: 14px; }
+.card.from-csr { border-top: 4px solid var(--accent); }
+.card.from-united { border-top: 4px solid var(--united); }
+.card-from { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: -4px; }
+.card.from-csr .card-from { color: var(--accent); }
+.card.from-united .card-from { color: var(--united); }
+.badge-card.united { background: var(--united-soft); color: var(--united); }
+.month-wrap { overflow-x: auto; }
+table.months { font-size: 13px; min-width: 560px; }
+table.months th, table.months td { text-align: center; padding: 6px 4px; white-space: nowrap; }
+table.months tbody th { text-align: left; font-weight: 500; }
+table.months thead th { font-size: 12px; color: var(--ink); }
+table.months thead th.from-csr { border-bottom: 3px solid var(--accent); }
+table.months thead th.from-united { border-bottom: 3px solid var(--united); }
+table.months tr.cardrow th { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; border-bottom: 0; }
+table.months tr.cardrow th.from-csr { color: var(--accent); }
+table.months tr.cardrow th.from-united { color: var(--united); }
+table.months tr.now { background: var(--accent-soft); }
+.m-full { color: var(--good); font-weight: 700; }
+.m-out, .m-future { color: var(--muted); }
+.mcell { background: none; border: 1px solid var(--line); color: var(--ink); padding: 4px 8px; font-size: 12px; font-weight: 600; border-radius: 6px; }
+.m-open .mcell { border-color: var(--accent); color: var(--accent); }
+.m-miss .mcell { color: var(--danger); border-style: dashed; font-weight: 500; }
+.m-part .mcell { color: var(--warn); }
 .card-groups { display: grid; gap: 22px; }
 .card-group { display: grid; gap: 10px; }
 .group-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 2px solid var(--line); padding-bottom: 6px; }
@@ -127,7 +150,6 @@ input, select {
 tr.grp th { font-size: 13px; color: var(--ink); background: var(--track); padding: 6px 8px; }
 .perks li.perk-h { font: 400 20px/1.2 var(--serif); border-bottom: 2px solid var(--line); padding: 8px 0 4px; }
 .badge-card { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; background: var(--accent-soft); color: var(--accent); }
-.badge-card.united { background: var(--track); color: var(--ink); }
 .badge-us { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--warn-soft); color: var(--warn); margin-left: 6px; vertical-align: 2px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .stats div { background: rgba(255,255,255,.08); border-radius: 10px; padding: 10px 12px; }
@@ -315,6 +337,11 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   </nav>
 
   <section data-panel="credits">
+    <div class="panel" id="monthPanel" style="margin-bottom:14px">
+      <div class="row" style="justify-content:space-between"><h2>Monthly credits, month by month</h2><span class="meta" id="monthRange"></span></div>
+      <div class="month-wrap"><table class="months" id="monthTable"></table></div>
+      <div class="meta">Tap an open month to log it. Each credit only exists in the months shown; "–" means outside its start or end date.</div>
+    </div>
     <div class="filters" id="filters" style="margin-bottom:14px">
       <button data-f="all" aria-pressed="true">All</button>
       <button data-f="open" aria-pressed="false">Has balance</button>
@@ -324,6 +351,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       <button data-f="csr" aria-pressed="false" class="ucard" hidden>Sapphire</button>
       <button data-f="united" aria-pressed="false" class="ucard" hidden>United</button>
     </div>
+    <div class="row" id="groupByRow" hidden style="margin:-4px 0 12px;gap:6px"><span class="meta">Group by</span>
+      <div class="filters" id="groupBy"><button data-g="type" aria-pressed="true">Type</button><button data-g="card" aria-pressed="false">Card</button></div></div>
     <div id="cards" class="card-groups"></div>
   </section>
 
@@ -529,60 +558,60 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 /* ---------- Benefit catalog (defaults) ---------- */
 // period: monthly | semiannual | calendar | cardmember | quadrennial
 const DEFAULTS = [
-  { id: 'travel',   name: 'Annual travel credit', amount: 300, period: 'cardmember',
+  { id: 'travel', group: 'travel',   name: 'Annual travel credit', amount: 300, period: 'cardmember',
     note: 'Applies automatically to purchases in the travel category: airfare, hotels, rideshare, transit, parking, tolls. The credited portion earns no points. A charge counts in the year it posts, not the day you buy.',
     tip: 'Any travel charge works: a train ticket, parking, a flight or a hotel deposit.' },
-  { id: 'edit', links: [['Search Edit hotels (independent site)', 'https://edithotelsearch.com/'], ['The Edit by Chase', 'https://www.theeditbychase.com']],     name: 'The Edit hotel credit', amount: 250, period: 'semiannual', from: '2026-01-01',
-    note: 'Prepaid "Pay Now" stays of 2+ nights at The Edit properties booked through Chase Travel. Each stay also includes daily breakfast for 2, a $100 property credit and an upgrade when available. The credited portion earns no points.',
-    tip: 'Book a prepaid 2-night stay on Chase Travel under The Edit and pay with the card, not points.' },
-  { id: 'hotel26', links: [['Chase Travel', 'https://www.chase.com/travel']],  name: 'Chase Travel select-hotel credit', amount: 250, period: 'calendar', from: '2026-01-01', until: '2026-12-31',
+  { id: 'edit', group: 'travel', links: [['Search Edit hotels (independent site)', 'https://edithotelsearch.com/'], ['The Edit by Chase', 'https://www.theeditbychase.com']],     name: 'The Edit hotel credit', amount: 500, period: 'calendar', from: '2026-01-01',
+    note: 'Up to $250 back on each prepaid "Pay Now" booking of 2+ nights at The Edit through Chase Travel, up to $500 per calendar year (so two bookings use it all). Each stay also includes daily breakfast for 2, a $100 property credit and an upgrade when available. The credited portion earns no points.',
+    tip: 'Up to $250 per booking: two prepaid 2-night Edit stays on Chase Travel, paid with the Sapphire, use the full $500.' },
+  { id: 'hotel26', group: 'travel', links: [['Chase Travel', 'https://www.chase.com/travel']],  name: 'Chase Travel select-hotel credit', amount: 250, period: 'calendar', from: '2026-01-01', until: '2026-12-31',
     note: '2026 only. Prepaid "Pay Now" stays of 2+ nights through Chase Travel at IHG, Montage, Pendry, Omni, Virgin, Minor or Pan Pacific hotels. The credited portion earns no points.',
     tip: 'Gone after Dec 31. Book a prepaid 2-night stay at an IHG, Omni, Virgin or other listed brand on Chase Travel.' },
-  { id: 'dining', links: [['Exclusive Tables on OpenTable', 'https://www.opentable.com/sapphire-reserve-exclusive-tables']],   name: 'Exclusive Tables dining credit', amount: 150, period: 'semiannual',
+  { id: 'dining', group: 'food', links: [['Exclusive Tables on OpenTable', 'https://www.opentable.com/sapphire-reserve-exclusive-tables']],   name: 'Exclusive Tables dining credit', amount: 150, period: 'semiannual',
     note: 'Pay with the card at a Sapphire Reserve Exclusive Tables restaurant (find them on OpenTable after verifying your card there). Delivery apps, gift cards and third-party payment services don\'t count.',
     tip: 'Find an Exclusive Tables restaurant on OpenTable and pay the bill in person with the card.' },
-  { id: 'stubhub', links: [['StubHub', 'https://www.stubhub.com'], ['viagogo', 'https://www.viagogo.com']],  name: 'StubHub / viagogo credit', amount: 150, period: 'semiannual', until: '2027-12-31', activation: true,
+  { id: 'stubhub', group: 'fun', links: [['StubHub', 'https://www.stubhub.com'], ['viagogo', 'https://www.viagogo.com']],  name: 'StubHub / viagogo credit', amount: 150, period: 'semiannual', until: '2027-12-31', activation: true,
     note: 'Activate once in the Chase app. Tickets bought on stubhub.com, viagogo.com or their apps. Gift cards and UK events (redirected to stubhub.co.uk) don\'t count. No minimum.',
     tip: 'Buy any event tickets on stubhub.com or the StubHub app. Gift cards don\'t count.' },
-  { id: 'ddrest', us: true,   name: 'DoorDash restaurant promo', amount: 15, period: 'monthly', until: '2029-12-31', activation: true,
+  { id: 'ddrest', group: 'food', short: 'DoorDash $15', us: true,   name: 'DoorDash restaurant promo', amount: 15, period: 'monthly', until: '2029-12-31', activation: true,
     note: '$15 off one qualifying order each month while in the DashPass membership you activated with this card. Applies to the subtotal only. Unused value is lost, and it can\'t be combined across orders.',
     tip: 'Order something of $15 or more on DoorDash and pick the promo at checkout.' },
-  { id: 'ddother', us: true,  name: 'DoorDash grocery & retail promos', amount: 20, period: 'monthly', until: '2029-12-31', activation: true,
+  { id: 'ddother', group: 'food', short: 'DoorDash 2×$10', us: true,  name: 'DoorDash grocery & retail promos', amount: 20, period: 'monthly', until: '2029-12-31', activation: true,
     note: 'Two $10-off promos each month, each on a separate non-restaurant order (grocery, convenience, retail). Subtotal only.',
     tip: 'Two separate non-restaurant orders of $10 or more: groceries, pharmacy, convenience store.' },
-  { id: 'lyft', us: true,     name: 'Lyft credit', amount: 10, period: 'monthly', until: '2027-09-30',
+  { id: 'lyft', group: 'rides', short: 'Lyft $10', us: true,     name: 'Lyft credit', amount: 10, period: 'monthly', until: '2027-09-30',
     note: '$10 off the ride subtotal each month (Standard, Extra Comfort, XL, Black or Black SUV). The card must be the payment method in the Lyft app: Apple Pay and PayPal don\'t count. Lyft rides also earn 5x points through Mar 31, 2027.',
     tip: 'Take one Lyft ride, paid with the card itself (not Apple Pay).' },
-  { id: 'peloton', links: [['Peloton sign-up for Chase', 'https://www.onepeloton.com/digital/promotions/chase']], us: true,  name: 'Peloton membership credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true,
+  { id: 'peloton', group: 'fun', short: 'Peloton $10', links: [['Peloton sign-up for Chase', 'https://www.onepeloton.com/digital/promotions/chase']], us: true,  name: 'Peloton membership credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true,
     note: 'Activate in the Chase app, then sign in at onepeloton.com/digital/promotions/chase with this card on file. Memberships bought through the Apple or Google app stores don\'t count.',
     tip: 'Keep a Peloton membership billed to the card (not through an app store).' },
-  { id: 'appletv',  name: 'Apple TV subscription', amount: 156, period: 'once', until: '2027-06-22', activation: true,
+  { id: 'appletv', group: 'fun',  name: 'Apple TV subscription', amount: 156, period: 'once', until: '2027-06-22', activation: true,
     note: 'Activate in the Chase app by Jun 22, 2027 for at least 12 months free (a $156 value). An existing Apple TV subscription pauses while it runs. Apple One subscribers get $8/month off instead.',
     tip: 'Activate it in the Chase app. It runs 12 months from the day you activate.' },
-  { id: 'applemusic', name: 'Apple Music subscription', amount: 144, period: 'once', until: '2027-06-22', activation: true,
+  { id: 'applemusic', group: 'fun', name: 'Apple Music subscription', amount: 144, period: 'once', until: '2027-06-22', activation: true,
     note: 'Activate in the Chase app by Jun 22, 2027 for at least 12 months free (a $144 value). An existing Apple Music subscription pauses while it runs. Apple One subscribers get $8/month off instead.',
     tip: 'Activate it in the Chase app. It runs 12 months from the day you activate.' },
-  { id: 'ge', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],       name: 'Global Entry / TSA PreCheck / NEXUS', amount: 120, period: 'quadrennial',
+  { id: 'ge', group: 'airport', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],       name: 'Global Entry / TSA PreCheck / NEXUS', amount: 120, period: 'quadrennial',
     note: 'One application fee credit every 4 years, counted from when the last credit posted. Pay the government site or an authorized TSA enrollment provider directly: application-help services don\'t qualify. Not sure when you last got it? The benefit page in the Chase app or a call to Chase will tell you; log it here with that date and this card shows when you\'re next eligible.' },
 
   // United Explorer. "cardmember" periods follow the United account anniversary.
-  { id: 'uclub', card: 'united', name: 'United Club passes', amount: 118, period: 'cardmember',
+  { id: 'uclub', group: 'airport', card: 'united', name: 'United Club passes', amount: 118, period: 'cardmember',
     note: 'Two one-time passes each card year (Chase values them at $59 each; log $59 per pass used). Each pass admits one person: you, an authorized user, or a guest with you. Find them in the United app. Check the expiry date on each pass.',
     tip: 'Use a pass at a United Club before a United flight, e.g. at Houston.' },
-  { id: 'uhotels', card: 'united', name: 'United Hotels credit', amount: 100, period: 'cardmember', links: [['United Hotels', 'https://hotels.united.com']],
+  { id: 'uhotels', group: 'travel', card: 'united', name: 'United Hotels credit', amount: 100, period: 'cardmember', links: [['United Hotels', 'https://hotels.united.com']],
     note: '$50 back on each of your first two stays of $50 or more booked and paid with the card through United Hotels. Follows your card year (from the anniversary statement date). Posts in 6 to 8 weeks.',
     tip: 'Book two hotel stays of $50+ through United Hotels with the Explorer card.' },
-  { id: 'ujsx', card: 'united', name: 'JSX credit', amount: 100, period: 'cardmember', links: [['JSX', 'https://www.jsx.com']],
+  { id: 'ujsx', group: 'travel', card: 'united', name: 'JSX credit', amount: 100, period: 'cardmember', links: [['JSX', 'https://www.jsx.com']],
     note: 'Statement credit on purchases made directly with JSX, the semi-private jet service, up to $100 per card year. Mostly useful in Texas, Florida, California and the Southwest.' },
-  { id: 'uavis', card: 'united', name: 'Avis / Budget TravelBank credit', amount: 50, period: 'cardmember', links: [['cars.united.com', 'https://cars.united.com']],
+  { id: 'uavis', group: 'travel', card: 'united', name: 'Avis / Budget TravelBank credit', amount: 50, period: 'cardmember', links: [['cars.united.com', 'https://cars.united.com']],
     note: '$25 in United TravelBank cash on each of your first two Avis or Budget rentals of 2+ days booked through cars.united.com with your MileagePlus number. TravelBank cash expires 12 months after it\'s issued.' },
-  { id: 'uride', card: 'united', name: 'Rideshare credit (any service)', amount: 5, period: 'monthly', activation: true,
+  { id: 'uride', group: 'rides', short: 'Rideshare $5', card: 'united', name: 'Rideshare credit (any service)', amount: 5, period: 'monthly', activation: true,
     note: 'Up to $5 back each month on rideshare charged to the Explorer. You must enroll again each calendar year; it starts the day after you enroll. Credits post in 6 to 8 weeks.',
     tip: 'Charge one rideshare a month to the Explorer card.' },
-  { id: 'uinsta', card: 'united', us: true, name: 'Instacart credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true, links: [['Activate Instacart+', 'https://www.instacart.com/p/chase-united']],
+  { id: 'uinsta', group: 'food', short: 'Instacart $10', card: 'united', us: true, name: 'Instacart credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true, links: [['Activate Instacart+', 'https://www.instacart.com/p/chase-united']],
     note: 'One $10 coupon a month, applied automatically to your first order of the month paid with the Explorer (not Apple Pay or Google Pay). Expires at month end; not for alcohol or restaurant orders. Needs Instacart+: 3 months free, then $74/year through 2027, auto-renewing unless you cancel. Instacart+ also gives $0 delivery on grocery orders of $10+ ($35 at Costco), Peacock and NYT Cooking. US addresses only. Activate on the 1st of a month: the first coupon expires at the end of the month you enroll.',
     tip: 'Order something on Instacart for someone in the US, paid with the Explorer.' },
-  { id: 'uge', card: 'united', name: 'Global Entry / TSA PreCheck (Explorer)', amount: 120, period: 'quadrennial', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],
+  { id: 'uge', group: 'airport', card: 'united', name: 'Global Entry / TSA PreCheck (Explorer)', amount: 120, period: 'quadrennial', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],
     note: 'A second, separate credit every 4 years, on its own clock. Your Sapphire has one too, so one card can cover your own application and the other someone else\'s, such as your partner\'s, when charged to that card. The United benefits page shows "$0 of $120 used" when it\'s available. Log past credits here with their date to see when you\'re next eligible.' },
 ];
 
@@ -1035,7 +1064,8 @@ function card(b) {
   else if (st.daysLeft <= (b.period === 'monthly' ? 7 : 45)) pill = `<span class="pill danger">${st.daysLeft}d left</span>`;
   else pill = `<span class="pill ${st.used > 0 ? 'warn' : 'idle'}">${st.used > 0 ? 'Partial' : 'Unused'}</span>`;
   const term = [usOnlyHere(b) ? 'US only: use it on US trips' : '', b.activation ? 'Activation required' : '', b.until ? 'Through ' + fmtD(parse(b.until)) : ''].filter(Boolean).join(' · ');
-  return `<article class="card${isExpired(b) ? ' inactive' : ''}">
+  return `<article class="card from-${b.card || 'csr'}${isExpired(b) ? ' inactive' : ''}">
+    ${state.settings.united ? `<div class="card-from">${b.card === 'united' ? 'United Explorer' : 'Sapphire Reserve'}</div>` : ''}
     <div class="card-head"><div><h3>${esc(b.name)}${usOnlyHere(b) ? '<span class="badge-us">US only</span>' : ''}</h3><div class="sub num">${money(b.amount, true)} ${periodWord(b.period)} · ${esc(st.p.label)}</div></div>${pill}</div>
     <div><div class="meter${full ? ' full' : ''}" role="img" aria-label="${money(st.used, true)} of ${money(b.amount)} used"><i style="width:${st.ratio * 100}%"></i></div>
     <div class="amounts num" style="margin-top:6px"><span><strong>${money(st.used, true)}</strong> used</span><span>${quad || once ? '' : `<strong>${money(st.left, true)}</strong> left · resets ${fmtD(addDays(st.p.end, 1))}`}</span></div></div>
@@ -1047,8 +1077,43 @@ function card(b) {
 }
 
 const CARD_NAME = { csr: 'Sapphire Reserve', united: 'United Explorer' };
+const GROUPS = [['travel', 'Travel & hotels'], ['rides', 'Rides'], ['food', 'Food, groceries & dining'], ['fun', 'Entertainment & subscriptions'], ['airport', 'Airports & lounges'], ['other', 'Other']];
 const cardTag = b => state.settings.united && b.card ? `<span class="badge-card ${b.card}">${b.card === 'united' ? 'United' : 'Sapphire'}</span>` : '';
+function renderMonths() {
+  const monthly = benefits().filter(b => b.period === 'monthly' && !b.hidden);
+  $('monthPanel').hidden = !monthly.length;
+  if (!monthly.length) return;
+  monthly.sort((a, b) => (a.card === 'united') - (b.card === 'united'));
+  const fy = feeYear(0), months = [];
+  for (let d = new Date(fy.start.getFullYear(), fy.start.getMonth(), 1); d <= fy.end; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(d);
+  $('monthRange').textContent = `Fee year ${fmtD(fy.start)} – ${fmtD(fy.end)}`;
+  const u = !!state.settings.united;
+  const cardRow = u ? `<tr class="cardrow"><th></th>${['csr', 'united'].map(c => { const n = monthly.filter(b => b.card === c).length; return n ? `<th colspan="${n}" class="from-${c}">${CARD_NAME[c]}</th>` : ''; }).join('')}<th></th></tr>` : '';
+  const head = `<thead>${cardRow}<tr><th>Month</th>${monthly.map(b => `<th class="from-${b.card}">${esc(b.short || b.name)}${usOnlyHere(b) ? '<span class="badge-us">US</span>' : ''}</th>`).join('')}<th class="r">Used</th></tr></thead>`;
+  const body = months.map(d => {
+    const p = { start: new Date(d.getFullYear(), d.getMonth(), 1), end: new Date(d.getFullYear(), d.getMonth() + 1, 0) };
+    const isNow = TODAY >= p.start && TODAY <= p.end, future = p.start > TODAY;
+    let tot = 0;
+    const cells = monthly.map(b => {
+      const out = (b.until && ymd(p.start) > b.until) || (b.from && ymd(p.end) < b.from);
+      if (out) return `<td class="m-out" title="${esc(b.name)} isn't available this month">–</td>`;
+      const used = sumRange(b.id, p.start, p.end); tot += used;
+      const full = used >= b.amount - 0.005;
+      const label = `${MONTHS[d.getMonth()]} ${d.getFullYear()}: ${esc(b.name)} (${b.card === 'united' ? 'United' : 'Sapphire'}) ${money(used, true)} of ${money(b.amount)} used`;
+      if (full) return `<td class="m-full" title="${label}">✓</td>`;
+      if (future) return `<td class="m-future" title="${label}">${money(b.amount)}</td>`;
+      const cls = used > 0 ? 'm-part' : isNow ? 'm-open' : 'm-miss';
+      const txt = used > 0 ? `${money(b.amount - used, true)} left` : isNow ? money(b.amount) : 'missed';
+      return `<td class="${cls}"><button class="mcell" data-act="logm" data-id="${b.id}" data-m="${ymd(p.end > TODAY ? TODAY : p.end)}" title="${label}" aria-label="Log ${label}">${txt}</button></td>`;
+    }).join('');
+    return `<tr class="${isNow ? 'now' : ''}"><th class="num">${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}${isNow ? ' <span class="pill danger">now</span>' : ''}</th>${cells}<td class="r num">${tot ? money(tot, true) : ''}</td></tr>`;
+  }).join('');
+  $('monthTable').innerHTML = head + '<tbody>' + body + '</tbody>';
+}
+
 function renderCards() {
+  $('groupByRow').hidden = !state.settings.united;
+  $('groupBy').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.g === (state.settings.groupBy === 'card' ? 'card' : 'type')));
   document.querySelectorAll('#filters .ucard').forEach(x => { x.hidden = !state.settings.united; });
   if (!state.settings.united && (filter === 'csr' || filter === 'united')) filter = 'all';
   const list = benefits().filter(b => !b.hidden).filter(b => {
@@ -1062,7 +1127,16 @@ function renderCards() {
   list.sort((a, b) => (isExpired(a) - isExpired(b)) || ((status(a).left <= 0.005) - (status(b).left <= 0.005)) || (status(a).daysLeft - status(b).daysLeft));
   if (!list.length) { $('cards').innerHTML = `<div class="empty">Nothing here. Every credit in this view is used up.</div>`; return; }
   if (!state.settings.united) { $('cards').innerHTML = `<div class="grid">${list.map(card).join('')}</div>`; return; }
-  // Both cards: one section per card so it's always clear which card a credit belongs to.
+  if (state.settings.groupBy !== 'card') {
+    // Grouped by what the credit is for; each card is still labelled and colour-coded by its card.
+    $('cards').innerHTML = GROUPS.map(([g, title]) => {
+      const items = list.filter(b => (b.group || 'other') === g).sort((x, y) => (x.card === 'united') - (y.card === 'united'));
+      if (!items.length) return '';
+      return `<section class="card-group"><div class="group-h"><h2 class="gname">${esc(title)}</h2><span class="meta">${items.map(b => b.card === 'united' ? 'United' : 'Sapphire').filter((v, i, a) => a.indexOf(v) === i).join(' + ')}</span></div><div class="grid">${items.map(card).join('')}</div></section>`;
+    }).join('');
+    return;
+  }
+  // One section per card.
   $('cards').innerHTML = ['csr', 'united'].map(c => {
     const items = list.filter(b => b.card === c);
     if (!items.length) return '';
@@ -1154,8 +1228,9 @@ function renderFeeYear() {
   const fe = fmtD(fy.end), fs = fmtD(fy.start);
   $('fyHead').textContent = `Fee year ${fs} – ${fe}`;
   const semis = rows.find(r => r.b.period === 'semiannual');
-  let call = `Your fee is charged on your account anniversary (${fs}), but most credits reset on calendar dates. A credit counts toward this fee year when you use it between ${fs} and ${fe}.`;
-  if (semis && semis.ws.length > 2) call += ` That's why this fee year includes ${semis.ws.length} half-year periods for The Edit, dining and StubHub. The last one only counts here if you use it by ${fe}; after that it belongs to the next fee year.`;
+  let call = `Your Sapphire fee year runs ${fs} to ${fe}, but most credits reset on calendar dates or on each card's own anniversary. A credit counts toward this fee year when you use it between those dates.`;
+  const semiNames = rows.filter(r => r.b.period === 'semiannual').map(r => r.b.name.replace(/ (credit|hotel credit|dining credit)$/i, ''));
+  if (semis && semis.ws.length > 2) call += ` That's why it includes ${semis.ws.length} half-year periods for ${semiNames.join(' and ')}. The last one only counts here if you use it by ${fe}; after that it belongs to the next fee year.`;
   $('fyCallout').textContent = call;
   const label = w => {
     if (w.p.label === 'One-time' || w.p.label === 'Used') return w.p.label === 'One-time' ? 'Activate by ' + fmtD(w.we) : w.p.label;
@@ -1233,7 +1308,7 @@ function renderPlan() {
   const cm = cmYear(TODAY).end;
   const items = [
     ['2026-12-31', 'Last day for the 2026 select-hotel credit', 'Gone for good after this. Book a prepaid 2+ night stay at a listed hotel brand through Chase Travel.'],
-    ['2026-12-31', 'Second-half credits reset', 'The Edit ($250), Exclusive Tables dining ($150) and StubHub ($150) start over Jan 1. Charges count when they post, so don\'t leave it to the last days.'],
+    ['2026-12-31', 'Year-end credits reset', 'The Edit (up to $500, $250 per booking), Exclusive Tables dining ($150 for Jul–Dec) and StubHub ($150 for Jul–Dec) start over Jan 1. Charges count when they post, so don\'t leave it to the last days.'],
     ['2026-12-31', 'Paze bonus points end', 'Only if Chase sent you the offer.'],
     ['2027-03-31', 'Lyft 5x points end', 'The $10 monthly ride credit continues until Sep 30, 2027.'],
     ['2027-06-22', 'Deadline to activate Apple TV and Apple Music', 'Each gives at least 12 months free from the day you activate.'],
@@ -1293,7 +1368,7 @@ function applyTheme() {
   if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
 }
 
-function render() { renderHero(); renderBand(); renderCards(); renderPoints(); renderWhich(); renderProtections(); renderFeeYear(); renderPlan(); renderPlaces(); renderLog(); renderImport(); renderPerks(); renderSettings(); }
+function render() { renderHero(); renderBand(); renderMonths(); renderCards(); renderPoints(); renderWhich(); renderProtections(); renderFeeYear(); renderPlan(); renderPlaces(); renderLog(); renderImport(); renderPerks(); renderSettings(); }
 
 /* ---------- Chase CSV import ---------- */
 function parseCSV(text) {
@@ -1434,13 +1509,13 @@ function addLog(bid, amt, date, note) {
   toast(`Logged ${money(entry.amt, true)} · ${b ? b.name : ''}`, () => { state.logs = state.logs.filter(l => l.id !== entry.id); save(); render(); });
 }
 
-function openLog(bid) {
+function openLog(bid, date) {
   const dlg = $('logDlg'), f = $('logForm');
   const active = benefits().filter(isActive);
   $('dlgBen').innerHTML = active.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
   f.reset();
   $('dlgBen').value = bid && active.some(b => b.id === bid) ? bid : active[0]?.id;
-  f.date.value = todayS;
+  f.date.value = date && date <= todayS ? date : todayS;
   f.date.max = todayS;
   syncHint(true);
   dlg.showModal();
@@ -1459,6 +1534,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
   const id = t.dataset.id;
   if (t.dataset.act === 'log') openLog(id);
+  else if (t.dataset.act === 'logm') openLog(id, t.dataset.m);
   else if (t.dataset.act === 'full') { const b = benefits().find(x => x.id === id); const st = status(b); if (st.left > 0) addLog(id, st.left, todayS, ''); }
   else if (t.dataset.act === 'del') {
     const idx = state.logs.findIndex(l => l.id === id); if (idx < 0) return;
@@ -1505,6 +1581,7 @@ $('checks').addEventListener('change', e => {
   if (e.target.checked) state.done[k] = true; else delete state.done[k];
   save(); renderPlan();
 });
+$('groupBy').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.settings.groupBy = b.dataset.g; save(); renderCards(); };
 $('unitedToggle').onchange = e => { state.settings.united = e.target.checked; save(); render(); };
 $('unitedOwn').onchange = e => { state.settings.united = e.target.checked; save(); render(); };
 $('uFeeIn').onchange = e => { state.settings.uFee = Math.max(0, +e.target.value || 0); save(); render(); };
