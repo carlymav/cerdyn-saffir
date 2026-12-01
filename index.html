@@ -141,6 +141,14 @@ table.months tr.now { background: var(--accent-soft); }
 .m-open .mcell { border-color: var(--accent); color: var(--accent); }
 .m-miss .mcell { color: var(--danger); border-style: dashed; font-weight: 500; }
 .m-part .mcell { color: var(--warn); }
+.combo { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; margin: 0; font-size: 12px; line-height: 1.4; }
+.combo dt { font-weight: 700; white-space: nowrap; }
+.combo dd { margin: 0; color: var(--muted); }
+.c-need { color: var(--accent); }
+.c-yes { color: var(--good); }
+.c-no { color: var(--danger); }
+.c-six { color: var(--warn); }
+.combo-h { font-size: 14px; margin: 14px 0 6px; }
 .card-groups { display: grid; gap: 22px; }
 .card-group { display: grid; gap: 10px; }
 .group-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 2px solid var(--line); padding-bottom: 6px; }
@@ -346,7 +354,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       <button data-f="all" aria-pressed="true">All</button>
       <button data-f="open" aria-pressed="false">Has balance</button>
       <button data-f="monthly" aria-pressed="false">Monthly</button>
-      <button data-f="semiannual" aria-pressed="false">Semiannual</button>
+      <button data-f="semiannual" aria-pressed="false">Every 6 months</button>
       <button data-f="yearly" aria-pressed="false">Yearly</button>
       <button data-f="csr" aria-pressed="false" class="ucard" hidden>Sapphire</button>
       <button data-f="united" aria-pressed="false" class="ucard" hidden>United</button>
@@ -405,6 +413,11 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       <div class="panel">
         <div class="row" style="justify-content:space-between"><h2>Set-up checklist</h2><span class="meta" id="checkCount"></span></div>
         <ul class="checks" id="checks"></ul>
+      </div>
+      <div class="panel">
+        <h2>How credits combine</h2>
+        <p class="meta" style="margin:0">From your card terms. "Needs" is what has to be in place for the credit to work at all.</p>
+        <div id="comboRules"></div>
       </div>
       <div class="panel">
         <h2>Fine print that costs money</h2>
@@ -469,8 +482,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       <h2>Card</h2>
       <div class="form-grid">
         <label class="f">Annual fee ($)<input type="number" id="feeIn" min="0" step="1"></label>
-        <label class="f">Account anniversary month<select id="annMonth"></select></label>
-        <label class="f">Anniversary day<input type="number" id="annDay" min="1" max="31"></label>
+        <label class="f">Travel credit good through (month)<select id="annMonth"></select></label>
+        <label class="f">Good through (day)<input type="number" id="annDay" min="1" max="31"></label>
         <label class="f">Fee posts in<select id="feeMonth"></select></label>
         <label class="f">Fee posts on day<input type="number" id="feeDay" min="1" max="31"></label>
         <label class="f">Partner card fee ($)<input type="number" id="partnerFeeIn" min="0" step="1"></label>
@@ -478,7 +491,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
         <label class="f">Theme<select id="themeSel"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
       </div>
       <fieldset class="visits"><legend class="meta">Places you visit often</legend><div class="row" id="visitBoxes"></div></fieldset>
-      <div class="meta">The anniversary sets your travel credit year (Chase shows it as "good through" a date: the anniversary is the day after). The fee year starts when the annual fee posts, which can be a few weeks later; leave "Fee posts in" on "Same as anniversary" if they match.</div>
+      <div class="meta">Enter the "good through" date Chase shows on your travel credit (for example Oct 14). The fee year starts when the annual fee posts, which can be a few weeks later; leave "Fee posts in" on "Same as anniversary" if it's the day after the good-through date.</div>
     </div>
     <div class="panel" style="margin-bottom:14px">
       <h2>United Explorer</h2>
@@ -488,7 +501,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
         <label class="f">Account anniversary month<select id="uAnnMonth"></select></label>
         <label class="f">Anniversary day<input type="number" id="uAnnDay" min="1" max="31"></label>
       </div>
-      <div class="meta">The United Hotels, JSX, Avis and Club pass benefits follow this card year. Rideshare and Instacart reset monthly.</div>
+      <label class="f" style="max-width:320px">DashPass is activated with<select id="dashCard"><option value="csr">Sapphire Reserve ($15 + 2 × $10 a month)</option><option value="united">United Explorer ($10 a month or quarter)</option></select></label>
+      <div class="meta">You can only have one DashPass. Each card's DoorDash promos work only when DashPass was activated with that card, so the other card's promos are shown as off. The United Hotels, JSX, Avis and Club pass benefits follow the Explorer card year; rideshare, Instacart and DoorDash reset monthly.</div>
     </div>
     <div class="panel" style="margin-bottom:14px">
       <h2>Benefits</h2>
@@ -558,60 +572,65 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 /* ---------- Benefit catalog (defaults) ---------- */
 // period: monthly | semiannual | calendar | cardmember | quadrennial
 const DEFAULTS = [
-  { id: 'travel', group: 'travel',   name: 'Annual travel credit', amount: 300, period: 'cardmember',
+  { id: 'travel', needs: "Any purchase Chase codes as travel, charged to the Sapphire. Nothing to activate.", nostack: "The credited part earns no points.", group: 'travel',   name: 'Annual travel credit', amount: 300, period: 'cardmember',
     note: 'Applies automatically to purchases in the travel category: airfare, hotels, rideshare, transit, parking, tolls. The credited portion earns no points. A charge counts in the year it posts, not the day you buy.',
     tip: 'Any travel charge works: a train ticket, parking, a flight or a hotel deposit.' },
-  { id: 'edit', group: 'travel', links: [['Search Edit hotels (independent site)', 'https://edithotelsearch.com/'], ['The Edit by Chase', 'https://www.theeditbychase.com']],     name: 'The Edit hotel credit', amount: 500, period: 'calendar', from: '2026-01-01',
+  { id: 'edit', needs: "A prepaid \"Pay Now\" booking of 2+ nights at an Edit property through Chase Travel, paid with the Sapphire (not points). Up to $250 per booking.", stacks: "The select-hotel credit, on a hotel that's in both programs (an independent site says they stack; Chase's terms don't say either way).", nostack: "Edit perks (breakfast, $100 property credit) can't be combined with tour-operator or wholesale rates and packages. The credited part earns no points.", group: 'travel', links: [['Search Edit hotels (independent site)', 'https://edithotelsearch.com/'], ['The Edit by Chase', 'https://www.theeditbychase.com']],     name: 'The Edit hotel credit', amount: 500, period: 'calendar', from: '2026-01-01',
     note: 'Up to $250 back on each prepaid "Pay Now" booking of 2+ nights at The Edit through Chase Travel, up to $500 per calendar year (so two bookings use it all). Each stay also includes daily breakfast for 2, a $100 property credit and an upgrade when available. The credited portion earns no points.',
     tip: 'Up to $250 per booking: two prepaid 2-night Edit stays on Chase Travel, paid with the Sapphire, use the full $500.' },
-  { id: 'hotel26', group: 'travel', links: [['Chase Travel', 'https://www.chase.com/travel']],  name: 'Chase Travel select-hotel credit', amount: 250, period: 'calendar', from: '2026-01-01', until: '2026-12-31',
+  { id: 'hotel26', needs: "A prepaid \"Pay Now\" booking of 2+ nights through Chase Travel at IHG, Montage, Pendry, Omni, Virgin, Minor or Pan Pacific, paid with the Sapphire.", stacks: "The Edit credit, on a hotel that's in both programs (not confirmed by Chase).", nostack: "The credited part earns no points.", group: 'travel', links: [['Chase Travel', 'https://www.chase.com/travel']],  name: 'Chase Travel select-hotel credit', amount: 250, period: 'calendar', from: '2026-01-01', until: '2026-12-31',
     note: '2026 only. Prepaid "Pay Now" stays of 2+ nights through Chase Travel at IHG, Montage, Pendry, Omni, Virgin, Minor or Pan Pacific hotels. The credited portion earns no points.',
     tip: 'Gone after Dec 31. Book a prepaid 2-night stay at an IHG, Omni, Virgin or other listed brand on Chase Travel.' },
-  { id: 'dining', group: 'food', links: [['Exclusive Tables on OpenTable', 'https://www.opentable.com/sapphire-reserve-exclusive-tables']],   name: 'Exclusive Tables dining credit', amount: 150, period: 'semiannual',
+  { id: 'dining', needs: "Your Sapphire verified on OpenTable, and the bill paid directly to an Exclusive Tables restaurant with the Sapphire.", nostack: "Delivery apps, gift cards and third-party payment services don't count.", group: 'food', links: [['Exclusive Tables on OpenTable', 'https://www.opentable.com/sapphire-reserve-exclusive-tables']],   name: 'Exclusive Tables dining credit', amount: 150, period: 'semiannual',
     note: 'Pay with the card at a Sapphire Reserve Exclusive Tables restaurant (find them on OpenTable after verifying your card there). Delivery apps, gift cards and third-party payment services don\'t count.',
     tip: 'Find an Exclusive Tables restaurant on OpenTable and pay the bill in person with the card.' },
-  { id: 'stubhub', group: 'fun', links: [['StubHub', 'https://www.stubhub.com'], ['viagogo', 'https://www.viagogo.com']],  name: 'StubHub / viagogo credit', amount: 150, period: 'semiannual', until: '2027-12-31', activation: true,
+  { id: 'stubhub', needs: "Activated in the Chase app before you buy; tickets bought on stubhub.com, viagogo.com or their apps with the Sapphire.", nostack: "StubHub International (the UK site), gift cards, and anything bought before activation don't count.", group: 'fun', links: [['StubHub', 'https://www.stubhub.com'], ['viagogo', 'https://www.viagogo.com']],  name: 'StubHub / viagogo credit', amount: 150, period: 'semiannual', until: '2027-12-31', activation: true,
     note: 'Activate once in the Chase app. Tickets bought on stubhub.com, viagogo.com or their apps. Gift cards and UK events (redirected to stubhub.co.uk) don\'t count. No minimum.',
     tip: 'Buy any event tickets on stubhub.com or the StubHub app. Gift cards don\'t count.' },
-  { id: 'ddrest', group: 'food', short: 'DoorDash $15', us: true,   name: 'DoorDash restaurant promo', amount: 15, period: 'monthly', until: '2029-12-31', activation: true,
+  { id: 'ddrest', needs: "DashPass activated with the Sapphire, and the Sapphire as the payment method (not Apple Pay or PayPal).", stacks: "Other DoorDash order-level promotions and deals.", nostack: "The United Explorer's DoorDash promo (only one DashPass). One per month on one order; leftover value is lost.", dash: true, group: 'food', short: 'DoorDash $15', us: true,   name: 'DoorDash restaurant promo', amount: 15, period: 'monthly', until: '2029-12-31', activation: true,
     note: '$15 off one qualifying order each month while in the DashPass membership you activated with this card. Applies to the subtotal only. Unused value is lost, and it can\'t be combined across orders.',
     tip: 'Order something of $15 or more on DoorDash and pick the promo at checkout.' },
-  { id: 'ddother', group: 'food', short: 'DoorDash 2×$10', us: true,  name: 'DoorDash grocery & retail promos', amount: 20, period: 'monthly', until: '2029-12-31', activation: true,
+  { id: 'ddother', needs: "DashPass activated with the Sapphire, and the Sapphire as the payment method. Non-restaurant orders only.", stacks: "Other DoorDash order-level promotions and deals.", nostack: "The United Explorer's DoorDash promo. Two per month, each on a separate order; leftover value is lost.", dash: true, group: 'food', short: 'DoorDash 2×$10', us: true,  name: 'DoorDash grocery & retail promos', amount: 20, period: 'monthly', until: '2029-12-31', activation: true,
     note: 'Two $10-off promos each month, each on a separate non-restaurant order (grocery, convenience, retail). Subtotal only.',
     tip: 'Two separate non-restaurant orders of $10 or more: groceries, pharmacy, convenience store.' },
-  { id: 'lyft', group: 'rides', short: 'Lyft $10', us: true,     name: 'Lyft credit', amount: 10, period: 'monthly', until: '2027-09-30',
+  { id: 'lyft', needs: "The Sapphire saved as the payment method in the Lyft app (whoever on the account adds it first gets the credit).", nostack: "Other Lyft credits or discounts. One per month, on the ride subtotal only (not tips, fees or taxes). Apple Pay and PayPal don't count.", group: 'rides', short: 'Lyft $10', us: true,     name: 'Lyft credit', amount: 10, period: 'monthly', until: '2027-09-30',
     note: '$10 off the ride subtotal each month (Standard, Extra Comfort, XL, Black or Black SUV). The card must be the payment method in the Lyft app: Apple Pay and PayPal don\'t count. Lyft rides also earn 5x points through Mar 31, 2027.',
     tip: 'Take one Lyft ride, paid with the card itself (not Apple Pay).' },
-  { id: 'peloton', group: 'fun', short: 'Peloton $10', links: [['Peloton sign-up for Chase', 'https://www.onepeloton.com/digital/promotions/chase']], us: true,  name: 'Peloton membership credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true,
+  { id: 'peloton', needs: "Activated in the Chase app, then signed in at the Peloton Chase page with the Sapphire on file.", nostack: "Memberships bought through the Apple or Google app stores.", group: 'fun', short: 'Peloton $10', links: [['Peloton sign-up for Chase', 'https://www.onepeloton.com/digital/promotions/chase']], us: true,  name: 'Peloton membership credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true,
     note: 'Activate in the Chase app, then sign in at onepeloton.com/digital/promotions/chase with this card on file. Memberships bought through the Apple or Google app stores don\'t count.',
     tip: 'Keep a Peloton membership billed to the card (not through an app store).' },
-  { id: 'appletv', group: 'fun',  name: 'Apple TV subscription', amount: 156, period: 'once', until: '2027-06-22', activation: true,
+  { id: 'appletv', needs: "Activated in the Chase app with your Apple ID by Jun 22, 2027.", nostack: "A paid Apple TV subscription pauses rather than combining. One per Apple ID; Apple One subscribers get $8/month off instead.", group: 'fun',  name: 'Apple TV subscription', amount: 156, period: 'once', until: '2027-06-22', activation: true,
     note: 'Activate in the Chase app by Jun 22, 2027 for at least 12 months free (a $156 value). An existing Apple TV subscription pauses while it runs. Apple One subscribers get $8/month off instead.',
     tip: 'Activate it in the Chase app. It runs 12 months from the day you activate.' },
-  { id: 'applemusic', group: 'fun', name: 'Apple Music subscription', amount: 144, period: 'once', until: '2027-06-22', activation: true,
+  { id: 'applemusic', needs: "Activated in the Chase app with your Apple ID by Jun 22, 2027.", nostack: "A paid Apple Music subscription pauses rather than combining. One per Apple ID; Apple One subscribers get $8/month off instead.", group: 'fun', name: 'Apple Music subscription', amount: 144, period: 'once', until: '2027-06-22', activation: true,
     note: 'Activate in the Chase app by Jun 22, 2027 for at least 12 months free (a $144 value). An existing Apple Music subscription pauses while it runs. Apple One subscribers get $8/month off instead.',
     tip: 'Activate it in the Chase app. It runs 12 months from the day you activate.' },
-  { id: 'ge', group: 'airport', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],       name: 'Global Entry / TSA PreCheck / NEXUS', amount: 120, period: 'quadrennial',
+  { id: 'ge', needs: "The application fee paid to the government or an authorized TSA provider with the Sapphire.", stacks: "The United Explorer's separate credit, for a different application (for example your partner's).", nostack: "Third-party application services don't qualify.", group: 'airport', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],       name: 'Global Entry / TSA PreCheck / NEXUS', amount: 120, period: 'quadrennial',
     note: 'One application fee credit every 4 years, counted from when the last credit posted. Pay the government site or an authorized TSA enrollment provider directly: application-help services don\'t qualify. Not sure when you last got it? The benefit page in the Chase app or a call to Chase will tell you; log it here with that date and this card shows when you\'re next eligible.' },
 
   // United Explorer. "cardmember" periods follow the United account anniversary.
-  { id: 'uclub', group: 'airport', card: 'united', name: 'United Club passes', amount: 118, period: 'cardmember',
+  { id: 'uclub', needs: "Passes from the United app; each admits one person.", group: 'airport', card: 'united', name: 'United Club passes', amount: 118, period: 'cardmember',
     note: 'Two one-time passes each card year (Chase values them at $59 each; log $59 per pass used). Each pass admits one person: you, an authorized user, or a guest with you. Find them in the United app. Check the expiry date on each pass.',
     tip: 'Use a pass at a United Club before a United flight, e.g. at Houston.' },
-  { id: 'uhotels', group: 'travel', card: 'united', name: 'United Hotels credit', amount: 100, period: 'cardmember', links: [['United Hotels', 'https://hotels.united.com']],
+  { id: 'uhotels', needs: "Booked and paid through United Hotels with the Explorer; stays of $50 or more. Your first two stays each card year.", group: 'travel', card: 'united', name: 'United Hotels credit', amount: 100, period: 'cardmember', links: [['United Hotels', 'https://hotels.united.com']],
     note: '$50 back on each of your first two stays of $50 or more booked and paid with the card through United Hotels. Follows your card year (from the anniversary statement date). Posts in 6 to 8 weeks.',
     tip: 'Book two hotel stays of $50+ through United Hotels with the Explorer card.' },
-  { id: 'ujsx', group: 'travel', card: 'united', name: 'JSX credit', amount: 100, period: 'cardmember', links: [['JSX', 'https://www.jsx.com']],
+  { id: 'ujsx', needs: "Booked directly with JSX and paid with the Explorer.", group: 'travel', card: 'united', name: 'JSX credit', amount: 100, period: 'cardmember', links: [['JSX', 'https://www.jsx.com']],
     note: 'Statement credit on purchases made directly with JSX, the semi-private jet service, up to $100 per card year. Mostly useful in Texas, Florida, California and the Southwest.' },
-  { id: 'uavis', group: 'travel', card: 'united', name: 'Avis / Budget TravelBank credit', amount: 50, period: 'cardmember', links: [['cars.united.com', 'https://cars.united.com']],
+  { id: 'uavis', needs: "Booked at cars.united.com with your MileagePlus number, 2+ day rental, paid with the Explorer.", nostack: "The Sapphire's Visa Infinite rental discounts can't be combined with other discounts, so don't expect both on one rental.", group: 'travel', card: 'united', name: 'Avis / Budget TravelBank credit', amount: 50, period: 'cardmember', links: [['cars.united.com', 'https://cars.united.com']],
     note: '$25 in United TravelBank cash on each of your first two Avis or Budget rentals of 2+ days booked through cars.united.com with your MileagePlus number. TravelBank cash expires 12 months after it\'s issued.' },
-  { id: 'uride', group: 'rides', short: 'Rideshare $5', card: 'united', name: 'Rideshare credit (any service)', amount: 5, period: 'monthly', activation: true,
+  { id: 'uride', needs: "Enrolled for the current calendar year, and the ride charged to the Explorer.", nostack: "Only rides from the day after you enroll count.", group: 'rides', short: 'Rideshare $5', card: 'united', name: 'Rideshare credit (any service)', amount: 5, period: 'monthly', activation: true,
     note: 'Up to $5 back each month on rideshare charged to the Explorer. You must enroll again each calendar year; it starts the day after you enroll. Credits post in 6 to 8 weeks.',
     tip: 'Charge one rideshare a month to the Explorer card.' },
-  { id: 'uinsta', group: 'food', short: 'Instacart $10', card: 'united', us: true, name: 'Instacart credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true, links: [['Activate Instacart+', 'https://www.instacart.com/p/chase-united']],
+  { id: 'uinsta', needs: "Instacart+ activated with the Explorer, and the Explorer at checkout (not Apple Pay or Google Pay).", nostack: "One credit per order, and Instacart may not allow it with other coupons or credits in the same order. Not on alcohol or restaurant orders.", group: 'food', short: 'Instacart $10', card: 'united', us: true, name: 'Instacart credit', amount: 10, period: 'monthly', until: '2027-12-31', activation: true, links: [['Activate Instacart+', 'https://www.instacart.com/p/chase-united']],
     note: 'One $10 coupon a month, applied automatically to your first order of the month paid with the Explorer (not Apple Pay or Google Pay). Expires at month end; not for alcohol or restaurant orders. Needs Instacart+: 3 months free, then $74/year through 2027, auto-renewing unless you cancel. Instacart+ also gives $0 delivery on grocery orders of $10+ ($35 at Costco), Peacock and NYT Cooking. US addresses only. Activate on the 1st of a month: the first coupon expires at the end of the month you enroll.',
     tip: 'Order something on Instacart for someone in the US, paid with the Explorer.' },
-  { id: 'uge', group: 'airport', card: 'united', name: 'Global Entry / TSA PreCheck (Explorer)', amount: 120, period: 'quadrennial', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],
+  { id: 'udash', card: 'united', group: 'food', short: 'DoorDash $10', us: true, dash: true, name: 'DoorDash grocery & retail promo', amount: 10, period: 'monthly', until: '2027-12-31', activation: true,
+    note: '$10 off one non-restaurant DoorDash order (subtotal only). Monthly if DashPass was first activated Sep 1, 2026 or later; every 3 months if first activated Feb 2025 to Aug 2026. Only works when DashPass was activated with the Explorer, which also gives 12 months of free DashPass. Valid in the US only.',
+    needs: 'DashPass activated with the Explorer, and the Explorer as the payment method at checkout.',
+    stacks: 'Other DoorDash order-level promotions and deals.',
+    nostack: 'The Sapphire\'s DoorDash promos: you can only have one DashPass, and each card\'s promos need DashPass activated with that card. Leftover value is lost.' },
+  { id: 'uge', needs: "The application fee paid to the government or an authorized TSA provider with the Explorer.", stacks: "The Sapphire's separate credit, for a different application.", nostack: "Third-party application services don't qualify.", group: 'airport', card: 'united', name: 'Global Entry / TSA PreCheck (Explorer)', amount: 120, period: 'quadrennial', links: [['Trusted Traveler Programs', 'https://ttp.cbp.dhs.gov']],
     note: 'A second, separate credit every 4 years, on its own clock. Your Sapphire has one too, so one card can cover your own application and the other someone else\'s, such as your partner\'s, when charged to that card. The United benefits page shows "$0 of $120 used" when it\'s available. Log past credits here with their date to see when you\'re next eligible.' },
 ];
 
@@ -631,7 +650,6 @@ const UNITED_PERKS = [
   ['Cardmember award pricing', 'At least 10% fewer miles on United award flights (15% with Premier status), booked from your own MileagePlus account.'],
   ['Priority boarding', 'For you and companions on your reservation, with your MileagePlus number on the booking.'],
   ['25% back on board', 'Statement credit on food, drinks and Wi-Fi bought on United flights, and premium drinks in United Clubs, paid with the Explorer.'],
-  ['DashPass (not needed)', 'The Explorer also offers a free year of DashPass plus a $10 grocery or retail DoorDash promo. You can only hold one DashPass, and the Sapphire\'s comes with better promos ($15 + 2 × $10 a month), so keep that one.'],
   ['Trip protection', 'Weaker than the Sapphire\'s: see the protections table above.'],
 ];
 
@@ -739,7 +757,7 @@ const MONTHS = ['January','February','March','April','May','June','July','August
 const KEY = 'csr-benefits-v1';
 
 /* ---------- State ---------- */
-const blank = () => ({ settings: { fee: 795, annMonth: 1, annDay: 1, spend: 0, theme: '', ptTotal: 0, ptBoost: 0, ptUntil: '2027-10-26', partner: false, partnerFee: 195, home: '', visits: [], feeMonth: 0, feeDay: 0, united: false, uFee: 150, uAnnMonth: 1, uAnnDay: 1, uSpend: 0 }, findings: [], imports: [], spendBy: {}, overrides: {}, custom: [], logs: [], done: {} });
+const blank = () => ({ settings: { fee: 795, annMonth: 1, annDay: 1, spend: 0, theme: '', ptTotal: 0, ptBoost: 0, ptUntil: '2027-10-26', partner: false, partnerFee: 195, home: '', visits: [], feeMonth: 0, feeDay: 0, united: false, uFee: 150, uAnnMonth: 1, uAnnDay: 1, uSpend: 0, dashCard: 'csr' }, findings: [], imports: [], spendBy: {}, overrides: {}, custom: [], logs: [], done: {} });
 // Accepts saved data from any source (browser, account, backup file) and keeps only well-formed parts.
 function normalize(s) {
   s = s && typeof s === 'object' ? s : {};
@@ -891,7 +909,9 @@ function benefits() {
   return list.concat(state.custom.map(c => ({ ...c, custom: true, ...(state.overrides[c.id] || {}) })));
 }
 const isExpired = b => b.until && todayS > b.until;
-const isActive = b => !b.hidden && !isExpired(b);
+// DoorDash promos only work on the card DashPass was activated with.
+const isOff = b => b.dash && (state.settings.dashCard || 'csr') !== b.card;
+const isActive = b => !b.hidden && !isExpired(b) && !isOff(b);
 const logsFor = id => state.logs.filter(l => l.bid === id);
 const sumRange = (id, s, e) => { const a = ymd(s), z = ymd(e); return logsFor(id).reduce((t, l) => l.date >= a && l.date <= z ? t + l.amt : t, 0); };
 
@@ -899,7 +919,7 @@ function periodFor(b, ref) {
   const y = ref.getFullYear(), m = ref.getMonth();
   switch (b.period) {
     case 'monthly': return { start: new Date(y, m, 1), end: new Date(y, m + 1, 0), label: MONTHS[m] };
-    case 'semiannual': { const h = m < 6 ? 0 : 6; return { start: new Date(y, h, 1), end: new Date(y, h + 6, 0), label: (h ? 'Jul–Dec ' : 'Jan–Jun ') + y }; }
+    case 'semiannual': { const h = m < 6 ? 0 : 6; return { start: new Date(y, h, 1), end: new Date(y, h + 6, 0), label: (h ? 'Jul–Dec ' : 'Jan–Jun ') + y + ' half' }; }
     case 'calendar': return { start: new Date(y, 0, 1), end: new Date(y, 11, 31), label: String(y) };
     case 'cardmember': { const c = cmYearFor(b.card, ref); return { ...c, label: 'Card year' }; }
     case 'once': return { start: new Date(2000, 0, 1), end: b.until ? parse(b.until) : new Date(2100, 0, 1), label: 'One-time' };
@@ -914,7 +934,7 @@ function periodFor(b, ref) {
   }
 }
 const perYear = b => ({ monthly: 12, semiannual: 2, calendar: 1, cardmember: 1, quadrennial: 0, once: 0 }[b.period]);
-const periodWord = p => ({ monthly: '/ month', semiannual: '/ half-year', calendar: '/ year', cardmember: '/ cardmember yr', quadrennial: '/ 4 years', once: 'one-time value' }[p]);
+const periodWord = p => ({ monthly: '/ month', semiannual: 'every 6 months', calendar: '/ year', cardmember: '/ cardmember yr', quadrennial: '/ 4 years', once: 'one-time value' }[p]);
 
 function status(b) {
   const p = periodFor(b, TODAY);
@@ -967,7 +987,7 @@ function windowsFor(b, fy) {
 function fySummary(fy) {
   const ts = trackStart(), rows = [];
   let potential = 0, open = 0, lost = 0;
-  for (const b of benefits().filter(x => !x.hidden)) {
+  for (const b of benefits().filter(x => !x.hidden && !isOff(x))) {
     const ws = windowsFor(b, fy);
     if (!ws.length) continue;
     let cap = 0, used = 0;
@@ -1052,27 +1072,33 @@ function strip(b) {
   return `<div class="strip"><div class="cells" style="${cols}">${cells.join('')}</div><div class="lbls" style="${cols}">${lbls.join('')}</div></div>`;
 }
 
+function stackInfo(b) {
+  if (!b.needs && !b.stacks && !b.nostack) return '';
+  return `<dl class="combo">${b.needs ? `<dt class="c-need">Needs</dt><dd>${esc(b.needs)}</dd>` : ''}${b.stacks ? `<dt class="c-yes">Combines with</dt><dd>${esc(b.stacks)}</dd>` : ''}${b.nostack ? `<dt class="c-no">Doesn't combine</dt><dd>${esc(b.nostack)}</dd>` : ''}</dl>`;
+}
 function card(b) {
   const st = status(b);
   const quad = b.period === 'quadrennial', once = b.period === 'once';
   const full = st.left <= 0.005;
   let pill;
   if (isExpired(b)) pill = `<span class="pill idle">Ended ${fmtD(parse(b.until))}</span>`;
+  else if (isOff(b)) pill = `<span class="pill idle">Off: DashPass is on your ${(state.settings.dashCard || 'csr') === 'united' ? 'United' : 'Sapphire'}</span>`;
   else if (quad) pill = full ? `<span class="pill good">✓ Next ${fmtD(addDays(st.p.end, 1))}</span>` : logsFor(b.id).length ? `<span class="pill warn">Available</span>` : `<span class="pill idle">Check eligibility</span>`;
   else if (once) pill = full ? `<span class="pill good">✓ Activated</span>` : `<span class="pill ${st.daysLeft <= 60 ? 'danger' : 'warn'}">Activate by ${fmtD(st.p.end)}</span>`;
   else if (full) pill = `<span class="pill good">✓ Used</span>`;
   else if (st.daysLeft <= (b.period === 'monthly' ? 7 : 45)) pill = `<span class="pill danger">${st.daysLeft}d left</span>`;
   else pill = `<span class="pill ${st.used > 0 ? 'warn' : 'idle'}">${st.used > 0 ? 'Partial' : 'Unused'}</span>`;
   const term = [usOnlyHere(b) ? 'US only: use it on US trips' : '', b.activation ? 'Activation required' : '', b.until ? 'Through ' + fmtD(parse(b.until)) : ''].filter(Boolean).join(' · ');
-  return `<article class="card from-${b.card || 'csr'}${isExpired(b) ? ' inactive' : ''}">
+  return `<article class="card from-${b.card || 'csr'}${isExpired(b) || isOff(b) ? ' inactive' : ''}">
     ${state.settings.united ? `<div class="card-from">${b.card === 'united' ? 'United Explorer' : 'Sapphire Reserve'}</div>` : ''}
     <div class="card-head"><div><h3>${esc(b.name)}${usOnlyHere(b) ? '<span class="badge-us">US only</span>' : ''}</h3><div class="sub num">${money(b.amount, true)} ${periodWord(b.period)} · ${esc(st.p.label)}</div></div>${pill}</div>
     <div><div class="meter${full ? ' full' : ''}" role="img" aria-label="${money(st.used, true)} of ${money(b.amount)} used"><i style="width:${st.ratio * 100}%"></i></div>
-    <div class="amounts num" style="margin-top:6px"><span><strong>${money(st.used, true)}</strong> used</span><span>${quad || once ? '' : `<strong>${money(st.left, true)}</strong> left · resets ${fmtD(addDays(st.p.end, 1))}`}</span></div></div>
+    <div class="amounts num" style="margin-top:6px"><span><strong>${money(st.used, true)}</strong> used</span><span>${quad || once ? '' : `<strong>${money(st.left, true)}</strong> left · good through ${fmtD(st.p.end)}`}</span></div></div>
     ${strip(b)}
     ${b.note || term ? `<div class="note">${term ? `<strong>${esc(term)}.</strong> ` : ''}${esc(b.note || '')}</div>` : ''}
     ${b.links ? `<div class="links">${b.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>` : ''}
-    ${isExpired(b) ? '' : `<div class="actions"><button class="ghost small" data-act="log" data-id="${b.id}">Log amount</button>${full ? '' : `<button class="small" data-act="full" data-id="${b.id}">${once ? 'Mark activated' : `Mark ${money(st.left, true)} used`}</button>`}</div>`}
+    ${stackInfo(b)}
+    ${isExpired(b) || isOff(b) ? '' : `<div class="actions"><button class="ghost small" data-act="log" data-id="${b.id}">Log amount</button>${full ? '' : `<button class="small" data-act="full" data-id="${b.id}">${once ? 'Mark activated' : `Mark ${money(st.left, true)} used`}</button>`}</div>`}
   </article>`;
 }
 
@@ -1080,7 +1106,7 @@ const CARD_NAME = { csr: 'Sapphire Reserve', united: 'United Explorer' };
 const GROUPS = [['travel', 'Travel & hotels'], ['rides', 'Rides'], ['food', 'Food, groceries & dining'], ['fun', 'Entertainment & subscriptions'], ['airport', 'Airports & lounges'], ['other', 'Other']];
 const cardTag = b => state.settings.united && b.card ? `<span class="badge-card ${b.card}">${b.card === 'united' ? 'United' : 'Sapphire'}</span>` : '';
 function renderMonths() {
-  const monthly = benefits().filter(b => b.period === 'monthly' && !b.hidden);
+  const monthly = benefits().filter(b => b.period === 'monthly' && !b.hidden && !isOff(b));
   $('monthPanel').hidden = !monthly.length;
   if (!monthly.length) return;
   monthly.sort((a, b) => (a.card === 'united') - (b.card === 'united'));
@@ -1304,6 +1330,20 @@ function renderWhich() {
     WHICH.map(([a, c, w]) => `<tr><td><strong>${esc(a)}</strong></td><td>${esc(c)}</td><td class="meta">${esc(w)}</td></tr>`).join('') + '</tbody>';
 }
 
+function renderCombos() {
+  const bs = benefits().filter(b => !b.hidden && !isExpired(b));
+  const row = (b, txt) => `<li><strong>${esc(b.name)}${cardTag(b)}</strong><span>${esc(txt)}</span></li>`;
+  const sec = (title, cls, items) => items.length ? `<h3 class="combo-h ${cls}">${title}</h3><ul class="perks">${items.join('')}</ul>` : '';
+  const semi = bs.filter(b => b.period === 'semiannual');
+  const half = TODAY.getMonth() < 6 ? 'Jan–Jun' : 'Jul–Dec';
+  $('comboRules').innerHTML =
+    sec('Only every 6 months', 'c-six', semi.map(b => row(b, `${money(b.amount)} for Jan 1–Jun 30 and ${money(b.amount)} for Jul 1–Dec 31. Unused value doesn't carry over; you're in the ${half} half now.`))
+      .concat(bs.filter(b => b.id === 'udash' && !isOff(b)).map(b => row(b, 'Every 3 months instead of monthly if your DashPass was first activated before Sep 1, 2026.')))) +
+    sec('Must be used with something else', 'c-need', bs.filter(b => b.needs && !/Nothing to activate/.test(b.needs)).map(b => row(b, b.needs))) +
+    sec('Can be combined', 'c-yes', bs.filter(b => b.stacks).map(b => row(b, b.stacks))) +
+    sec("Can't be combined", 'c-no', bs.filter(b => b.nostack).map(b => row(b, b.nostack)));
+}
+
 function renderPlan() {
   const cm = cmYear(TODAY).end;
   const items = [
@@ -1338,8 +1378,10 @@ function renderPlan() {
 function renderSettings() {
   const s = state.settings;
   $('feeIn').value = s.fee;
-  $('annMonth').value = s.annMonth;
-  $('annDay').value = s.annDay;
+  // Settings store the card-year start; the form shows Chase's "good through" date (the day before).
+  const gt = new Date(2001, (+s.annMonth || 1) - 1, (+s.annDay || 1) - 1);
+  $('annMonth').value = gt.getMonth() + 1;
+  $('annDay').value = gt.getDate();
   $('themeSel').value = s.theme || '';
   $('partnerFeeIn').value = s.partnerFee;
   $('feeMonth').innerHTML = '<option value="0">Same as anniversary</option>' + MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
@@ -1348,6 +1390,7 @@ function renderSettings() {
   $('feeDay').disabled = !+s.feeMonth;
   $('unitedOwn').checked = !!s.united;
   $('unitedFields').hidden = !s.united;
+  $('dashCard').value = s.dashCard === 'united' ? 'united' : 'csr';
   $('uFeeIn').value = s.uFee;
   if (!$('uAnnMonth').options.length) $('uAnnMonth').innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
   $('uAnnMonth').value = s.uAnnMonth || 1;
@@ -1368,7 +1411,7 @@ function applyTheme() {
   if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
 }
 
-function render() { renderHero(); renderBand(); renderMonths(); renderCards(); renderPoints(); renderWhich(); renderProtections(); renderFeeYear(); renderPlan(); renderPlaces(); renderLog(); renderImport(); renderPerks(); renderSettings(); }
+function render() { renderHero(); renderBand(); renderMonths(); renderCards(); renderPoints(); renderWhich(); renderProtections(); renderFeeYear(); renderPlan(); renderCombos(); renderPlaces(); renderLog(); renderImport(); renderPerks(); renderSettings(); }
 
 /* ---------- Chase CSV import ---------- */
 function parseCSV(text) {
@@ -1583,6 +1626,7 @@ $('checks').addEventListener('change', e => {
 });
 $('groupBy').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.settings.groupBy = b.dataset.g; save(); renderCards(); };
 $('unitedToggle').onchange = e => { state.settings.united = e.target.checked; save(); render(); };
+$('dashCard').onchange = e => { state.settings.dashCard = e.target.value; save(); render(); };
 $('unitedOwn').onchange = e => { state.settings.united = e.target.checked; save(); render(); };
 $('uFeeIn').onchange = e => { state.settings.uFee = Math.max(0, +e.target.value || 0); save(); render(); };
 $('uAnnMonth').onchange = e => { state.settings.uAnnMonth = +e.target.value; save(); render(); };
@@ -1606,8 +1650,14 @@ $('visitBoxes').addEventListener('change', e => {
 $('spendIn').oninput = e => { state.settings.spend = Math.max(0, +e.target.value || 0); save(); renderPerks(); };
 $('feeIn').onchange = e => { state.settings.fee = Math.max(0, +e.target.value || 0); save(); render(); };
 $('annMonth').innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
-$('annMonth').onchange = e => { state.settings.annMonth = +e.target.value; save(); render(); };
-$('annDay').onchange = e => { state.settings.annDay = Math.min(31, Math.max(1, +e.target.value || 1)); save(); render(); };
+function setGoodThrough() {
+  const m = +$('annMonth').value || 12, d = Math.min(new Date(2001, m, 0).getDate(), Math.max(1, +$('annDay').value || 1));
+  const start = new Date(2001, m - 1, d + 1);
+  state.settings.annMonth = start.getMonth() + 1; state.settings.annDay = start.getDate();
+  save(); render();
+}
+$('annMonth').onchange = setGoodThrough;
+$('annDay').onchange = setGoodThrough;
 $('themeSel').onchange = e => { state.settings.theme = e.target.value; save(); applyTheme(); };
 $('benTable').addEventListener('change', e => {
   const t = e.target;
