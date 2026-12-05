@@ -149,6 +149,8 @@ table.months tr.now { background: var(--accent-soft); }
 .c-no { color: var(--danger); }
 .c-six { color: var(--warn); }
 .combo-h { font-size: 14px; margin: 14px 0 6px; }
+.hint { font-size: 12px; background: var(--warn-soft); color: var(--ink); border-radius: 6px; padding: 6px 8px; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .card-groups { display: grid; gap: 22px; }
 .card-group { display: grid; gap: 10px; }
 .group-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 2px solid var(--line); padding-bottom: 6px; }
@@ -1072,6 +1074,15 @@ function strip(b) {
   return `<div class="strip"><div class="cells" style="${cols}">${cells.join('')}</div><div class="lbls" style="${cols}">${lbls.join('')}</div></div>`;
 }
 
+// One-time subscriptions run at least 12 months from activation (the first logged entry).
+function onceUntil(b) {
+  const first = logsFor(b.id).map(l => l.date).sort()[0];
+  if (!first) return null;
+  const d = parse(first);
+  return addDays(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()), -1);
+}
+// True while the Sapphire card year is still on the Jan 1 default.
+const annDefault = () => (+state.settings.annMonth || 1) === 1 && (+state.settings.annDay || 1) === 1;
 function stackInfo(b) {
   if (!b.needs && !b.stacks && !b.nostack) return '';
   return `<dl class="combo">${b.needs ? `<dt class="c-need">Needs</dt><dd>${esc(b.needs)}</dd>` : ''}${b.stacks ? `<dt class="c-yes">Combines with</dt><dd>${esc(b.stacks)}</dd>` : ''}${b.nostack ? `<dt class="c-no">Doesn't combine</dt><dd>${esc(b.nostack)}</dd>` : ''}</dl>`;
@@ -1084,7 +1095,7 @@ function card(b) {
   if (isExpired(b)) pill = `<span class="pill idle">Ended ${fmtD(parse(b.until))}</span>`;
   else if (isOff(b)) pill = `<span class="pill idle">Off: DashPass is on your ${(state.settings.dashCard || 'csr') === 'united' ? 'United' : 'Sapphire'}</span>`;
   else if (quad) pill = full ? `<span class="pill good">✓ Next ${fmtD(addDays(st.p.end, 1))}</span>` : logsFor(b.id).length ? `<span class="pill warn">Available</span>` : `<span class="pill idle">Check eligibility</span>`;
-  else if (once) pill = full ? `<span class="pill good">✓ Activated</span>` : `<span class="pill ${st.daysLeft <= 60 ? 'danger' : 'warn'}">Activate by ${fmtD(st.p.end)}</span>`;
+  else if (once) { const until = onceUntil(b); pill = full ? `<span class="pill good">✓ Free until ${until ? fmtD(until) : '—'}</span>` : `<span class="pill ${st.daysLeft <= 60 ? 'danger' : 'warn'}">Activate by ${fmtD(st.p.end)}</span>`; }
   else if (full) pill = `<span class="pill good">✓ Used</span>`;
   else if (st.daysLeft <= (b.period === 'monthly' ? 7 : 45)) pill = `<span class="pill danger">${st.daysLeft}d left</span>`;
   else pill = `<span class="pill ${st.used > 0 ? 'warn' : 'idle'}">${st.used > 0 ? 'Partial' : 'Unused'}</span>`;
@@ -1095,6 +1106,7 @@ function card(b) {
     <div><div class="meter${full ? ' full' : ''}" role="img" aria-label="${money(st.used, true)} of ${money(b.amount)} used"><i style="width:${st.ratio * 100}%"></i></div>
     <div class="amounts num" style="margin-top:6px"><span><strong>${money(st.used, true)}</strong> used</span><span>${quad || once ? '' : `<strong>${money(st.left, true)}</strong> left · good through ${fmtD(st.p.end)}`}</span></div></div>
     ${strip(b)}
+    ${b.id === 'travel' && annDefault() ? `<div class="hint">Is this right? Chase shows your travel credit's "good through" date in the app. Enter it in <button class="link-btn" data-act="gosettings">Settings</button>.</div>` : ''}
     ${b.note || term ? `<div class="note">${term ? `<strong>${esc(term)}.</strong> ` : ''}${esc(b.note || '')}</div>` : ''}
     ${b.links ? `<div class="links">${b.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>` : ''}
     ${stackInfo(b)}
@@ -1357,6 +1369,7 @@ function renderPlan() {
     [state.settings.ptUntil, '1.5x points on Chase Travel end', 'Any remaining eligible points redeem at 1x afterwards.'],
     ['2027-12-31', 'StubHub, Peloton and IHG Platinum benefits end', 'Peloton\'s 10x points on equipment end too.'],
     ['2029-12-31', 'Last day to activate DashPass; DoorDash promos end', ''],
+    ...benefits().filter(b => b.period === 'once' && onceUntil(b)).map(b => [ymd(onceUntil(b)), `Free ${b.name.replace(' subscription', '')} year ends`, 'Chase guarantees at least 12 months from activation. After that it may renew at the normal price, so check your Apple subscriptions.']),
     ...(state.settings.united ? [
       [`${TODAY.getFullYear()}-12-31`, 'Re-enroll in the United rideshare credit', 'It has to be renewed every calendar year; enroll again in January.'],
       ['2027-12-31', 'United Instacart credit ends', 'The $10 monthly credit and Instacart+ discount run through Dec 31, 2027.'],
@@ -1578,6 +1591,7 @@ document.addEventListener('click', e => {
   const id = t.dataset.id;
   if (t.dataset.act === 'log') openLog(id);
   else if (t.dataset.act === 'logm') openLog(id, t.dataset.m);
+  else if (t.dataset.act === 'gosettings') document.querySelector('nav.tabs [data-tab="settings"]').click();
   else if (t.dataset.act === 'full') { const b = benefits().find(x => x.id === id); const st = status(b); if (st.left > 0) addLog(id, st.left, todayS, ''); }
   else if (t.dataset.act === 'del') {
     const idx = state.logs.findIndex(l => l.id === id); if (idx < 0) return;
